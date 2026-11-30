@@ -20,6 +20,8 @@ export default function Header() {
     title = "Dashboard Pelajar";
   } else if (location.pathname === "/mahasiswa/kursus") {
     title = "Short Course";
+  } else if (location.pathname === "/mahasiswa/progres") {
+    title = "Progres Belajar";
   } else if (location.pathname.startsWith("/mahasiswa/kursus/") && location.pathname.endsWith("/materi")) {
     title = "Materi Course";
   } else if (location.pathname.startsWith("/mahasiswa/kursus/")) {
