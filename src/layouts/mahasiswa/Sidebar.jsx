@@ -7,6 +7,7 @@ import bgAside from "../../assets/images/bg-aside.svg";
 const menuItems = [
   { name: "Dashboard", path: "/mahasiswa/dashboard" },
   { name: "Short Course", path: "/mahasiswa/kursus" },
+  { name: "Progres Belajar", path: "/mahasiswa/progres" },
 ];
 
 export default function Sidebar() {
@@ -40,7 +41,9 @@ export default function Sidebar() {
               type="button"
               onClick={() => navigate(item.path)}
               className={`w-full rounded-lg px-4 py-3 text-left text-[15px] transition-all duration-200 ${
-                location.pathname === item.path
+                (item.path === "/mahasiswa/kursus"
+                  ? location.pathname.startsWith("/mahasiswa/kursus")
+                  : location.pathname === item.path)
                   ? "bg-white font-semibold text-[#0E5C46] shadow-sm"
                   : "font-normal text-white/75 hover:bg-white/10 hover:text-white"
               }`}
