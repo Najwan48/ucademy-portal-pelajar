@@ -95,6 +95,16 @@ export default function DetailKursus() {
         </div>
       </section>
 
+      <div className="flex items-center justify-between">
+        <span />
+        <Link
+          to={`/mahasiswa/kursus/${idJadwal}/materi`}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E5C46] px-5 py-2.5 text-[13px] font-bold text-white hover:bg-[#167A61]"
+        >
+          Lihat Materi
+        </Link>
+      </div>
+
       <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
         <div className="border-b border-gray-100 px-8 py-5">
           <h2 className="text-base font-bold text-[#1E293B]">Sesi pembelajaran</h2>

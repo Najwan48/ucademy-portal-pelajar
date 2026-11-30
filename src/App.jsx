@@ -32,6 +32,7 @@ import ProfilPengajar from "./pages/dosen/ProfilPengajar";
 import MahasiswaDashboard from "./pages/mahasiswa/Dashboard";
 import DaftarKursus from "./pages/mahasiswa/DaftarKursus";
 import DetailKursus from "./pages/mahasiswa/DetailKursus";
+import MateriKursus from "./pages/mahasiswa/MateriKursus";
 
 import AdminDashboard from "./pages/admin/Dashboard";
 import KelolaPengguna from "./pages/admin/KelolaPengguna";
@@ -125,6 +126,7 @@ function App() {
           <Route path="dashboard" element={<MahasiswaDashboard />} />
           <Route path="kursus" element={<DaftarKursus />} />
           <Route path="kursus/:idJadwal" element={<DetailKursus />} />
+          <Route path="kursus/:idJadwal/materi" element={<MateriKursus />} />
         </Route>
 
         {/* 5. Grouping Halaman Admin (Protected) */}
