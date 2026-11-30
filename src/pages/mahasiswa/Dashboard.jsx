@@ -1,5 +1,7 @@
 import { AlertCircle, BookOpen, CalendarDays, RefreshCw } from "lucide-react";
+import { Link } from "react-router-dom";
 import { usePesertaDashboard } from "../../hooks/usePesertaDashboard";
+import { usePesertaKursus } from "../../hooks/usePesertaKursus";
 
 function ProgressRing({ value }) {
   const radius = 52;
@@ -45,6 +47,8 @@ function EmptyState({ icon: Icon, title, description }) {
 
 export default function MahasiswaDashboard() {
   const { dashboard, loading, error, refetch } = usePesertaDashboard();
+  const { courses } = usePesertaKursus();
+  const diambil = courses.diambil ?? [];
 
   if (loading) {
     return (
@@ -134,7 +138,7 @@ export default function MahasiswaDashboard() {
               <ul className="divide-y divide-gray-100">
                 {materi.map((item) => (
                   <li key={item.id} className="px-7 py-5">
-                    <p className="text-sm font-bold text-[#1E293B]">{item.judul}</p>
+                    <p className="text-sm font-bold text-[#1E293B]">{item.title}</p>
                     <p className="mt-1 text-[13px] text-[#64748B]">{item.course ?? "Kursus"}</p>
                   </li>
                 ))}
@@ -156,11 +160,32 @@ export default function MahasiswaDashboard() {
 
           <section className="rounded-2xl border border-gray-100 bg-white p-7 shadow-sm">
             <h2 className="text-base font-bold text-[#1E293B]">Course saya</h2>
-            <p className="mt-3 text-[13px] leading-relaxed text-[#64748B]">
-              {dashboard.diambil?.length
-                ? `${dashboard.diambil.length} course sedang diikuti.`
-                : "Belum ada course yang diikuti. Course yang tersedia bisa dilihat dari katalog."}
-            </p>
+            {diambil.length === 0 ? (
+              <p className="mt-3 text-[13px] leading-relaxed text-[#64748B]">
+                Belum ada course yang diikuti. Course yang tersedia bisa dilihat dari{" "}
+                <Link to="/mahasiswa/kursus" className="font-bold text-[#167A61] hover:underline">
+                  katalog
+                </Link>
+                .
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {diambil.map((course) => (
+                  <li key={course.id}>
+                    <Link
+                      to={`/mahasiswa/kursus/${course.id}`}
+                      className="flex items-center justify-between rounded-xl border border-gray-100 px-4 py-3 hover:border-[#167A61]/30 hover:bg-[#F0FDF9]"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[#1E293B] truncate">{course.title}</p>
+                        <p className="text-[13px] text-[#64748B]">{course.type}</p>
+                      </div>
+                      <span className="ml-3 shrink-0 text-[13px] font-bold text-[#167A61]">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </div>
       </div>
