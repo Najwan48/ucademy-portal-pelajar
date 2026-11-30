@@ -22,6 +22,16 @@ const mapPeserta = (item) => ({
 
 const pesertaKelasService = {
   /**
+   * Daftar (enroll) mahasiswa ke jadwal kursus pakai token.
+   * @param {string} id_jadwal
+   * @param {string} token_enrollment
+   */
+  enroll: async (id_jadwal, token_enrollment) => {
+    const res = await api.post("/peserta-kelas/enroll", { id_jadwal, token_enrollment });
+    return res.data;
+  },
+
+  /**
    * Ambil daftar peserta yang terdaftar pada satu jadwal perkuliahan.
    * Digunakan oleh Admin & Dosen untuk melihat siapa saja mahasiswa di kelas mereka.
    * @param {string} id_jadwal

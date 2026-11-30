@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { pesertaKursusDetailService } from "../services/pesertaKursusDetailService";
+import { pesertaKursusService } from "../services/pesertaKursusService";
 
 const messageFrom = (err) =>
   err.response?.data?.message ||
@@ -8,6 +9,7 @@ const messageFrom = (err) =>
 export const usePesertaKursusDetail = (idJadwal) => {
   const [detail, setDetail] = useState(null);
   const [sesi, setSesi] = useState([]);
+  const [sudahTerdaftar, setSudahTerdaftar] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -16,14 +18,17 @@ export const usePesertaKursusDetail = (idJadwal) => {
 
     const load = async () => {
       try {
-        const [jadwal, daftarSesi] = await Promise.all([
+        const [jadwal, daftarSesi, kursusData] = await Promise.all([
           pesertaKursusDetailService.getJadwal(idJadwal),
           pesertaKursusDetailService.getSesi(idJadwal),
+          pesertaKursusService.getKursus(),
         ]);
 
         if (active) {
           setDetail(jadwal);
           setSesi(daftarSesi);
+          const diambil = kursusData?.data?.diambil ?? [];
+          setSudahTerdaftar(diambil.some((k) => k.id === idJadwal));
         }
       } catch (err) {
         if (active) setError(messageFrom(err));
@@ -39,5 +44,5 @@ export const usePesertaKursusDetail = (idJadwal) => {
     };
   }, [idJadwal]);
 
-  return { detail, sesi, loading, error };
+  return { detail, sesi, sudahTerdaftar, loading, error };
 };
