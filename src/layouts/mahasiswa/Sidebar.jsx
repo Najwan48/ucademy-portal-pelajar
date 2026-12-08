@@ -1,13 +1,37 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import {
+  Award,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  CircleHelp,
+  ClipboardList,
+  GraduationCap,
+  LayoutDashboard,
+  MessageCircle,
+  Search,
+  TrendingUp,
+  UserRound,
+} from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import LogoutPopup from "../../components/ui/LogoutPopup";
 import bgAside from "../../assets/images/bg-aside.svg";
 
 const menuItems = [
-  { name: "Dashboard", path: "/mahasiswa/dashboard" },
-  { name: "Short Course", path: "/mahasiswa/kursus" },
-  { name: "Progres Belajar", path: "/mahasiswa/progres" },
+  { name: "Dashboard", path: "/mahasiswa/dashboard", icon: LayoutDashboard },
+  { name: "Short Course", path: "/mahasiswa/kursus", icon: BookOpen },
+  { name: "Jadwal Kelas", path: "/mahasiswa/jadwal", icon: CalendarDays },
+  { name: "Tugas & Kuis", path: "/mahasiswa/tugas", icon: ClipboardList },
+  { name: "Forum Diskusi", path: "/mahasiswa/forum", icon: MessageCircle },
+  { name: "Progres Belajar", path: "/mahasiswa/progres", icon: TrendingUp },
+  { name: "Lihat Nilai", path: "/mahasiswa/nilai", icon: GraduationCap },
+  { name: "Evaluasi", path: "/mahasiswa/evaluasi", icon: CircleHelp },
+  { name: "Sertifikat", path: "/mahasiswa/sertifikat", icon: Award },
+  { name: "Notifikasi", path: "/mahasiswa/notifikasi", icon: Bell },
+  { name: "Pencarian", path: "/mahasiswa/cari", icon: Search },
+  { name: "Profil", path: "/mahasiswa/profil", icon: UserRound },
+  { name: "Bantuan", path: "/mahasiswa/bantuan", icon: CircleHelp },
 ];
 
 export default function Sidebar() {
@@ -34,23 +58,27 @@ export default function Sidebar() {
 
         <hr className="mb-6 border-white/10" />
 
-        <nav className="flex flex-1 flex-col gap-1">
-          {menuItems.map((item) => (
-            <button
-              key={item.path}
-              type="button"
-              onClick={() => navigate(item.path)}
-              className={`w-full rounded-lg px-4 py-3 text-left text-[15px] transition-all duration-200 ${
-                (item.path === "/mahasiswa/kursus"
-                  ? location.pathname.startsWith("/mahasiswa/kursus")
-                  : location.pathname === item.path)
-                  ? "bg-white font-semibold text-[#0E5C46] shadow-sm"
-                  : "font-normal text-white/75 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              {item.name}
-            </button>
-          ))}
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto pr-1">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+            const active = location.pathname.startsWith(item.path);
+            return (
+              <button
+                key={item.path}
+                type="button"
+                onClick={() => navigate(item.path)}
+                aria-current={active ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-left text-[14px] transition-all duration-200 ${
+                  active
+                    ? "bg-white font-semibold text-[#0E5C46] shadow-sm"
+                    : "font-normal text-white/75 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Icon size={17} className="shrink-0" aria-hidden="true" />
+                {item.name}
+              </button>
+            );
+          })}
         </nav>
 
         <div className="relative -mx-5 -mb-8 flex h-[240px] items-end px-5 pb-8">

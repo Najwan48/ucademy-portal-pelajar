@@ -12,6 +12,8 @@ const mapTugas = (item) => ({
   batas_waktu: item.batas_waktu ?? null,
   link_cbt: item.link_cbt ?? null,
   token_cbt: item.token_cbt ?? null,
+  nilai: item.nilai ?? null,
+  status_pengerjaan: item.status_pengerjaan ?? null,
   created_at: item.created_at,
   updated_at: item.updated_at,
 });
@@ -50,6 +52,14 @@ const tugasService = {
    */
   getBySesi: async (sesi_id) => {
     const res = await api.get(`/sesi/${sesi_id}/tugas`);
+    const payload = res.data.data ?? res.data;
+    const items = Array.isArray(payload) ? payload : payload.data ?? [];
+    return items.map(mapTugas);
+  },
+
+  /** Ambil seluruh tugas dalam satu jadwal course. */
+  getByJadwal: async (id_jadwal) => {
+    const res = await api.get(`/tugas/jadwal/${id_jadwal}`);
     const payload = res.data.data ?? res.data;
     const items = Array.isArray(payload) ? payload : payload.data ?? [];
     return items.map(mapTugas);
