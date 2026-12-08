@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BookOpen, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { usePesertaProgres } from "../../hooks/usePesertaProgres";
 
 function pct(cur, total) {
@@ -121,7 +121,7 @@ export default function ProgresBelajar() {
                       </p>
                     </div>
                     <Link
-                      to={`/mahasiswa/kursus/${item.id}`}
+                      to={`/mahasiswa/progres/${item.id}`}
                       className="shrink-0 text-[13px] font-bold text-[#167A61] hover:underline"
                     >
                       Detail

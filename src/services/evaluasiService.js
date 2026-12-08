@@ -45,8 +45,12 @@ const evaluasiService = {
   /** Ambil pertanyaan yang berstatus aktif saja. */
   getPertanyaansAktif: async () => {
     const res = await api.get("/pertanyaan-evaluasi/aktif");
-    const items = res.data.data ?? res.data;
-    return Array.isArray(items) ? items.map(mapPertanyaan) : [];
+    const payload = res.data.data ?? res.data;
+    // Backend mengembalikan pertanyaan yang sudah dikelompokkan per kategori.
+    const items = Array.isArray(payload)
+      ? payload
+      : Object.values(payload || {}).flat();
+    return items.map(mapPertanyaan);
   },
 
   /** Ambil daftar kategori pertanyaan yang tersedia. */
@@ -164,6 +168,23 @@ const evaluasiService = {
   getHasilByDosen: async (id_dosen) => {
     const res = await api.get(`/dosen/${id_dosen}/hasil-evaluasi`);
     return res.data.data ?? res.data;
+  },
+
+  // ----------------------------------------------------------
+  // Jawaban Evaluasi — ditulis Pelajar
+  // ----------------------------------------------------------
+
+  /** Kirim semua jawaban evaluasi untuk satu course sekaligus. */
+  submitJawaban: async (id_jadwal, jawaban) => {
+    const res = await api.post("/jawaban-evaluasi", { id_jadwal, jawaban });
+    return res.data;
+  },
+
+  /** Ambil jawaban yang sudah ditulis Pelajar yang sedang login. */
+  getJawabanSaya: async (id_user) => {
+    const res = await api.get(`/jawaban-evaluasi/peserta/${id_user}`);
+    const items = res.data.data ?? res.data;
+    return Array.isArray(items) ? items : [];
   },
 };
 

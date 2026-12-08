@@ -212,6 +212,14 @@ export default function DetailKursus() {
                   {item.materi && (
                     <p className="mt-2 text-[13px] leading-relaxed text-[#64748B]">{item.materi}</p>
                   )}
+                  {sudahTerdaftar && (
+                    <Link
+                      to={`/mahasiswa/sesi/${item.id_sesi}`}
+                      className="mt-2 inline-block text-[12px] font-bold text-[#167A61] hover:underline"
+                    >
+                      Lihat sesi
+                    </Link>
+                  )}
                 </div>
               </li>
             ))}

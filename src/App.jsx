@@ -34,6 +34,21 @@ import DaftarKursus from "./pages/mahasiswa/DaftarKursus";
 import DetailKursus from "./pages/mahasiswa/DetailKursus";
 import MateriKursus from "./pages/mahasiswa/MateriKursus";
 import ProgresBelajar from "./pages/mahasiswa/ProgresBelajar";
+import DetailProgres from "./pages/mahasiswa/DetailProgres";
+import JadwalKelas from "./pages/mahasiswa/JadwalKelas";
+import DetailSesi from "./pages/mahasiswa/DetailSesi";
+import TugasKuis from "./pages/mahasiswa/TugasKuis";
+import ForumDiskusiPelajar from "./pages/mahasiswa/ForumDiskusi";
+import Evaluasi from "./pages/mahasiswa/Evaluasi";
+import LihatNilai from "./pages/mahasiswa/LihatNilai";
+import Sertifikat from "./pages/mahasiswa/Sertifikat";
+import VerifikasiSertifikatPelajar from "./pages/mahasiswa/VerifikasiSertifikat";
+import Notifikasi from "./pages/mahasiswa/Notifikasi";
+import Pencarian from "./pages/mahasiswa/Pencarian";
+import Profil from "./pages/mahasiswa/Profil";
+import UbahPassword from "./pages/mahasiswa/UbahPassword";
+import Bantuan from "./pages/mahasiswa/Bantuan";
+import TentangKami from "./pages/mahasiswa/TentangKami";
 
 import AdminDashboard from "./pages/admin/Dashboard";
 import KelolaPengguna from "./pages/admin/KelolaPengguna";
@@ -128,7 +143,24 @@ function App() {
           <Route path="kursus" element={<DaftarKursus />} />
           <Route path="kursus/:idJadwal" element={<DetailKursus />} />
           <Route path="kursus/:idJadwal/materi" element={<MateriKursus />} />
+          <Route path="jadwal" element={<JadwalKelas />} />
+          <Route path="sesi/:idSesi" element={<DetailSesi />} />
+          <Route path="tugas" element={<TugasKuis />} />
+          <Route path="forum" element={<ForumDiskusiPelajar />} />
+          <Route path="forum/:idSesi" element={<ForumDiskusiPelajar />} />
+          <Route path="evaluasi" element={<Evaluasi />} />
+          <Route path="evaluasi/:idJadwal" element={<Evaluasi />} />
+          <Route path="nilai" element={<LihatNilai />} />
           <Route path="progres" element={<ProgresBelajar />} />
+          <Route path="progres/:idJadwal" element={<DetailProgres />} />
+          <Route path="sertifikat" element={<Sertifikat />} />
+          <Route path="sertifikat/verifikasi" element={<VerifikasiSertifikatPelajar />} />
+          <Route path="notifikasi" element={<Notifikasi />} />
+          <Route path="cari" element={<Pencarian />} />
+          <Route path="profil" element={<Profil />} />
+          <Route path="profil/password" element={<UbahPassword />} />
+          <Route path="bantuan" element={<Bantuan />} />
+          <Route path="tentang" element={<TentangKami />} />
         </Route>
 
         {/* 5. Grouping Halaman Admin (Protected) */}
