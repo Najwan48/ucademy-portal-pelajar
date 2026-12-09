@@ -5,6 +5,7 @@ export default {
     extend: {
       fontFamily: {
         lato: ["Lato", "sans-serif"],
+        jakarta: ['"Plus Jakarta Sans"', "Lato", "sans-serif"],
       },
     },
   },

@@ -1,79 +1,54 @@
-import { Mail, MessageCircleQuestion } from "lucide-react";
-import { Card, PageIntro } from "../../components/mahasiswa/PageUI";
+import { Mail } from "lucide-react";
+import { Panel } from "../../components/mahasiswa/MobileUI";
 
 const faq = [
   {
-    tanya: "Bagaimana cara mengikuti sebuah course?",
-    jawab:
-      "Buka menu Short Course, pilih course yang tersedia, lalu masuk ke halaman detail. Masukkan token enrollment enam karakter yang diberikan pengajar, kemudian tekan Daftar Sekarang.",
+    tanya: "Bagaimana cara mendaftar kursus di Ucademy?",
+    jawab: 'Pilih menu "Kursus" dari halaman utama. Cari kursus yang Anda inginkan, lalu klik tombol "Gabung" dan masukkan Token Enrollment 6 karakter dari Pengajar.',
   },
   {
-    tanya: "Di mana saya bisa melihat jadwal kelas?",
-    jawab:
-      "Buka menu Jadwal di sidebar. Di sana seluruh pertemuan dari course yang kamu ikuti ditampilkan berdasarkan tanggal.",
+    tanya: "Di mana saya bisa melihat jadwal kursus?",
+    jawab: 'Jadwal kursus dapat dilihat pada tab "Home" (Beranda) di bagian Jadwal Hari Ini. Anda juga dapat melihat kalender lengkap di menu Jadwal Kelas.',
   },
   {
-    tanya: "Bagaimana cara mengerjakan tugas dan kuis?",
-    jawab:
-      "Buka menu Tugas & Kuis, pilih course, lalu tekan Lihat detail pada tugas. Tugas dikerjakan lewat tautan CBT yang disediakan pengajar; token CBT bisa disalin dari halaman detail tersebut.",
+    tanya: "Bagaimana cara mengumpulkan tugas?",
+    jawab: 'Buka kursus yang bersangkutan, lalu masuk ke tab "Tugas dan Kuis". Pilih tugas yang ingin dikerjakan, lalu klik tombol "Lihat Tugas" dan Anda akan langsung diarahkan ke sistem CBT Ucademy untuk proses pengerjaan dan pengumpulan tugas.',
   },
   {
-    tanya: "Mengapa nomor induk tidak bisa diubah?",
-    jawab:
-      "Nomor induk tertaut dengan akun resmi kampus. Jika ada data yang tidak sesuai, hubungi pengelola sistem u Academy melalui email bantuan.",
+    tanya: "Kenapa saya tidak bisa mengubah NPM?",
+    jawab: "NPM dan Tahun Angkatan adalah data permanen yang terkait dengan identitas akademik Anda. Jika terdapat kesalahan pencatatan, silakan hubungi admin akademik kampus.",
   },
 ];
 
 export default function Bantuan() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <PageIntro
-        title="Bantuan"
-        description="Jawaban untuk pertanyaan yang paling sering ditanyakan Pelajar."
-      />
+    <div className="space-y-4">
+      <p className="px-1 text-[14px] leading-[22px] text-[#4B5563]">
+        Berikut adalah beberapa pertanyaan yang sering ditanyakan seputar
+        penggunaan aplikasi Ucademy.
+      </p>
 
-      <Card>
-        <ul className="divide-y divide-gray-100">
-          {faq.map((item, index) => (
-            <li key={item.tanya} className="px-6 py-5">
-              <div className="flex gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EAF2EE] text-[12px] font-bold text-[#0E5C46]">
-                  {index + 1}
-                </span>
-                <div>
-                  <h2 className="text-[14px] font-bold text-[#1E293B]">
-                    {item.tanya}
-                  </h2>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#64748B]">
-                    {item.jawab}
-                  </p>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      {faq.map((item, index) => (
+        <Panel key={index} className="border border-[#E5E7EB] p-4">
+          <p className="text-[14px] font-bold text-[#111827]">{item.tanya}</p>
+          <p className="mt-2 text-[13px] leading-5 text-[#4B5563]">{item.jawab}</p>
+        </Panel>
+      ))}
 
-      <Card className="flex flex-wrap items-center gap-4 p-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2EE] text-[#0E5C46]">
-          <MessageCircleQuestion size={20} aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[14px] font-bold text-[#1E293B]">
-            Masih butuh bantuan?
-          </h2>
-          <p className="mt-1 text-[13px] text-[#64748B]">
-            Kirim pertanyaan kamu ke tim pengelola u Academy.
-          </p>
-        </div>
+      <Panel className="bg-[#E0F2F1]">
+        <p className="text-[14px] font-bold text-[#116E63]">Masih butuh bantuan?</p>
+        <p className="mt-2 text-[13px] leading-5 text-[#374151]">
+          Hubungi dukungan teknis kami melalui email di ucademyofficial@gmail.com
+          atau kunjungi pusat layanan peserta.
+        </p>
         <a
           href="mailto:ucademyofficial@gmail.com"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#0E5C46] px-4 py-2.5 text-[12px] font-bold text-white hover:bg-[#0A4736]"
+          className="mt-3 inline-flex items-center gap-2 text-[13px] font-bold text-[#116E63] hover:underline"
         >
-          <Mail size={14} aria-hidden="true" />
+          <Mail size={15} aria-hidden="true" />
           ucademyofficial@gmail.com
         </a>
-      </Card>
+      </Panel>
     </div>
   );
 }

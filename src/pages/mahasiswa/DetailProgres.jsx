@@ -1,16 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Award, ClipboardList, TrendingUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { usePesertaProgres } from "../../hooks/usePesertaProgres";
 import tugasService from "../../services/tugasService";
 import sertifikatService from "../../services/sertifikatService";
-import {
-  Card,
-  EmptyState,
-  LoadingState,
-  PageIntro,
-  formatTanggal,
-} from "../../components/mahasiswa/PageUI";
+import { EmptyPanel, Loading, Panel } from "../../components/mahasiswa/MobileUI";
 
 export default function DetailProgres() {
   const { idJadwal } = useParams();
@@ -18,16 +12,11 @@ export default function DetailProgres() {
   const [tugas, setTugas] = useState([]);
   const [sertifikat, setSertifikat] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const item = progres.find((p) => p.id === idJadwal);
 
   useEffect(() => {
-    if (loadingProgres || !item) {
-      setLoading(false);
-      return;
-    }
+    if (loadingProgres || !item) return;
     let active = true;
-    setLoading(true);
     Promise.all([
       tugasService.getByJadwal(idJadwal).catch(() => []),
       sertifikatService.getByPeserta(item.id_peserta).catch(() => []),
@@ -43,148 +32,118 @@ export default function DetailProgres() {
     };
   }, [loadingProgres, item, idJadwal]);
 
-  const persenAbsen = item?.absensi_total
-    ? Math.round((item.absensi_current / item.absensi_total) * 100)
-    : 0;
-  const persenTugas = item?.tugas_total
-    ? Math.round((item.tugas_current / item.tugas_total) * 100)
-    : 0;
-
   return (
-    <div className="space-y-6">
-      <PageIntro
-        title="Detail Progres"
-        description={
-          item
-            ? `Ringkasan kehadiran, tugas, dan sertifikat ${item.title}.`
-            : "Ringkasan belajar kamu pada sebuah course."
-        }
-        action={
-          <Link
-            to="/mahasiswa/progres"
-            className="text-[12px] font-bold text-[#167A61] hover:underline"
-          >
-            Kembali
-          </Link>
-        }
-      />
+    <div className="space-y-5">
+      <div className="flex items-center gap-2">
+        <Link to="/mahasiswa/progres" aria-label="Kembali">
+          <ChevronDown size={20} className="rotate-90 text-[#111827]" aria-hidden="true" />
+        </Link>
+        <h1 className="text-[16px] font-bold text-[#111827]">Progress belajar kamu</h1>
+      </div>
 
-      {(loadingProgres || loading) && <LoadingState label="Memuat detail progres..." />}
-
-      {!loadingProgres && !loading && !item && (
-        <Card>
-          <EmptyState
-            icon={TrendingUp}
-            title="Progres tidak ditemukan"
-            description="Course ini belum termasuk dalam progres belajar kamu."
-          />
-        </Card>
-      )}
+      {(loadingProgres || loading) && <Loading label="Memuat data..." />}
 
       {!loadingProgres && item && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[
-              ["Kehadiran", `${item.absensi_current}/${item.absensi_total} sesi`, persenAbsen],
-              ["Tugas selesai", `${item.tugas_current}/${item.tugas_total} tugas`, persenTugas],
-            ].map(([label, value, persen]) => (
-              <Card key={label} className="p-6">
-                <p className="text-[12px] text-[#64748B]">{label}</p>
-                <p className="mt-1 text-xl font-bold text-[#1E293B]">{value}</p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#E2E8F0]">
-                  <div
-                    className="h-full rounded-full bg-[#167A61]"
-                    style={{ width: `${persen}%` }}
-                  />
-                </div>
-                <p className="mt-1.5 text-[11px] text-[#94A3B8]">{persen}% selesai</p>
-              </Card>
-            ))}
+          <div className="flex rounded-xl bg-[#116E63] p-4 text-white shadow-[0_4px_8px_rgba(17,110,99,0.2)]">
+            <div className="flex-1">
+              <p className="text-[12px] text-[#E2E8F0]">Absensi</p>
+              <p className="mt-1 text-[14px] font-bold">
+                {item.absensi_current} / {item.absensi_total}
+              </p>
+            </div>
+            <div className="mx-3 w-px bg-white/20" />
+            <div className="flex-1">
+              <p className="text-[12px] text-[#E2E8F0]">Tugas &amp; Kuis selesai</p>
+              <p className="mt-1 text-[14px] font-bold">
+                {item.tugas_current} / {item.tugas_total}
+              </p>
+            </div>
           </div>
 
-          <Card>
-            <div className="flex items-center gap-2 border-b border-gray-100 px-6 py-4">
-              <ClipboardList size={16} className="text-[#167A61]" aria-hidden="true" />
-              <h2 className="text-[14px] font-bold text-[#1E293B]">Nilai tugas kamu</h2>
-            </div>
+          <section>
+            <h2 className="mb-3 text-[18px] font-semibold text-[#111827]">Nilai tugas kamu</h2>
             {tugas.length === 0 ? (
-              <EmptyState
-                icon={ClipboardList}
-                title="Belum ada nilai tugas"
-                description="Nilai akan muncul setelah pengajar menilai hasil pengerjaan kamu."
-              />
+              <EmptyPanel title="Belum ada data tugas." />
             ) : (
-              <ul className="divide-y divide-gray-100">
-                {tugas.map((t) => (
-                  <li
-                    key={t.id}
-                    className="flex items-center justify-between gap-4 px-6 py-4"
-                  >
-                    <div>
-                      <p className="text-[13px] font-bold text-[#1E293B]">
-                        {t.judul_tugas}
-                      </p>
-                      <p className="mt-1 text-[11px] text-[#94A3B8]">
-                        {formatTanggal(t.batas_waktu, true)}
-                      </p>
+              <div className="space-y-3">
+                {tugas.map((t, index) => (
+                  <Panel key={t.id}>
+                    <p className="text-[14px] font-bold text-[#111827]">
+                      {t.judul_tugas || `Tugas ${index + 1}`}
+                    </p>
+                    <p className="mt-1 text-[14px] text-[#4B5563]">
+                      {t.deskripsi_tugas || "-"}
+                    </p>
+                    <div className="mt-3 flex items-center justify-between rounded-lg bg-[#F3F4F6] p-3">
+                      <span className="text-[13px] text-[#E2E8F0]">Nilai kamu</span>
+                      <span className="text-[20px] font-bold text-white">
+                        {t.nilai != null ? Math.ceil(Number(t.nilai)) : "-"}
+                      </span>
                     </div>
-                    <span className="text-[15px] font-bold text-[#0E5C46]">
-                      {t.nilai != null ? Math.ceil(Number(t.nilai)) : "-"}
-                    </span>
-                  </li>
+                  </Panel>
                 ))}
-              </ul>
+              </div>
             )}
-          </Card>
+          </section>
 
-          <Card>
-            <div className="flex items-center gap-2 border-b border-gray-100 px-6 py-4">
-              <Award size={16} className="text-[#167A61]" aria-hidden="true" />
-              <h2 className="text-[14px] font-bold text-[#1E293B]">Sertifikat kamu</h2>
-            </div>
+          <section>
+            <h2 className="mb-3 text-[18px] font-semibold text-[#111827]">Sertifikat kamu</h2>
             {sertifikat.length === 0 ? (
-              <EmptyState
-                icon={Award}
-                title="Belum ada sertifikat"
-                description="Sertifikat diterbitkan setelah course selesai dan dinyatakan lulus."
-              />
+              <EmptyPanel title="Belum ada sertifikat." />
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <div className="space-y-3">
                 {sertifikat.map((s) => (
-                  <li
-                    key={s.id_sertifikat}
-                    className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
-                  >
-                    <div>
-                      <p className="text-[13px] font-bold text-[#1E293B]">
-                        {s.nomor_sertifikat}
+                  <Panel key={s.id_sertifikat} className="overflow-hidden p-0">
+                    <img
+                      src="/mobile-assets/sertifikat.png"
+                      alt=""
+                      className="h-28 w-full object-cover"
+                    />
+                    <div className="p-4">
+                      <p className="text-[14px] font-bold text-[#111827]">
+                        Sertifikat Pelatihan
                       </p>
-                      <p className="mt-1 text-[11px] text-[#94A3B8]">
-                        {formatTanggal(s.tanggal_terbit)}
-                      </p>
+                      <div className="mt-3 space-y-1.5 text-[13px]">
+                        <div className="flex justify-between gap-3">
+                          <span className="text-[#6B7280]">Nomor Sertifikat</span>
+                          <span className="font-semibold">{s.nomor_sertifikat}</span>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                          <span className="text-[#6B7280]">Tanggal terbit</span>
+                          <span className="font-semibold">
+                            {s.tanggal_terbit
+                              ? new Date(s.tanggal_terbit).toLocaleDateString("id-ID", {
+                                  day: "numeric", month: "long", year: "numeric",
+                                })
+                              : "-"}
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            const res = await sertifikatService.download(s.id_sertifikat);
+                            if (res.data?.url) window.open(res.data.url, "_blank", "noreferrer");
+                          } catch {
+                            /*abaikan*/
+                          }
+                        }}
+                        className="mt-4 w-full border-t border-[#F3F4F6] py-3 text-[13px] font-semibold text-[#4B5563]"
+                      >
+                        Unduh Sertifikat
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          const res = await sertifikatService.download(s.id_sertifikat);
-                          if (res.data?.url)
-                            window.open(res.data.url, "_blank", "noreferrer");
-                        } catch {
-                          /* biarkan pesan kosong: file belum tersedia */
-                        }
-                      }}
-                      className="text-[12px] font-bold text-[#167A61] hover:underline"
-                    >
-                      Unduh sertifikat
-                    </button>
-                  </li>
+                  </Panel>
                 ))}
-              </ul>
+              </div>
             )}
-          </Card>
+          </section>
         </>
       )}
+
+      {!loadingProgres && !item && <EmptyPanel title="Tidak ada data progress belajar." />}
     </div>
   );
 }

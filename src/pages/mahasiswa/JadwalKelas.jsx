@@ -1,142 +1,172 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, Clock3, MapPin, UserRound } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { pesertaEkstraService } from "../../services/pesertaEkstraService";
-import {
-  Card,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  PageIntro,
-  formatTanggal,
-} from "../../components/mahasiswa/PageUI";
+import { EmptyPanel, Loading, Panel } from "../../components/mahasiswa/MobileUI";
+
+const hariPendek = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const hariPanjang = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const bulan = [
+  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+const bulanPendek = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+const kunci = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const tambahHari = (date, jumlah) => {
+  const hasil = new Date(date);
+  hasil.setDate(hasil.getDate() + jumlah);
+  return hasil;
+};
 
 export default function JadwalKelas() {
   const [jadwal, setJadwal] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setJadwal(await pesertaEkstraService.getJadwalKelas());
-    } catch (err) {
-      setError(err.response?.data?.message || "Jadwal kelas belum dapat dimuat.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [minggu, setMinggu] = useState(0);
+  const [pilih, setPilih] = useState(kunci(new Date()));
+  const [bukaBulan, setBukaBulan] = useState(false);
 
   useEffect(() => {
-    load();
+    let active = true;
+    pesertaEkstraService
+      .getJadwalKelas()
+      .then((data) => active && setJadwal(data))
+      .catch(() => active && setJadwal([]))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const grouped = jadwal.reduce((acc, item) => {
-    const key = item.date || "-";
-    (acc[key] ||= []).push(item);
-    return acc;
-  }, {});
+  const sekarang = useMemo(() => new Date(), []);
+  const awalMinggu = useMemo(() => {
+    const hari = (sekarang.getDay() + 6) % 7;
+    return tambahHari(sekarang, -hari + minggu * 7);
+  }, [sekarang, minggu]);
+  const hariMinggu = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => tambahHari(awalMinggu, i)),
+    [awalMinggu],
+  );
+  const filtered = jadwal.filter((item) => item.date === pilih);
+  const dipilih = new Date(`${pilih}T00:00:00`);
+  const judul =
+    kunci(sekarang) === pilih
+      ? "Jadwal hari ini"
+      : `Jadwal ${hariPanjang[dipilih.getDay()]}, ${dipilih.getDate()} ${bulanPendek[dipilih.getMonth()]}`;
 
   return (
-    <div className="space-y-6">
-      <PageIntro
-        title="Jadwal Kelas"
-        description="Seluruh pertemuan course yang kamu ikuti, diurutkan berdasarkan tanggal."
-      />
+    <div className="space-y-4">
+      <button
+        type="button"
+        onClick={() => setBukaBulan(true)}
+        className="flex items-center gap-2 text-[16px] font-semibold text-[#111827]"
+      >
+        {bulan[awalMinggu.getMonth()]} {awalMinggu.getFullYear()}
+        <ChevronRight size={18} aria-hidden="true" />
+      </button>
 
-      {loading && <LoadingState label="Memuat jadwal kelas..." />}
-      {!loading && error && <ErrorState message={error} onRetry={load} />}
+      <Panel className="p-4">
+        <div className="flex items-center justify-between gap-2">
+          <button type="button" onClick={() => setMinggu(minggu - 1)} aria-label="Minggu sebelumnya">
+            <ChevronLeft size={20} className="text-[#9CA3AF]" />
+          </button>
+          <div className="flex flex-1 justify-around">
+            {hariMinggu.map((tanggal) => {
+              const aktif = kunci(tanggal) === pilih;
+              return (
+                <button
+                  key={kunci(tanggal)}
+                  type="button"
+                  onClick={() => setPilih(kunci(tanggal))}
+                  className={`flex h-[60px] w-11 flex-col items-center justify-center rounded-lg ${
+                    aktif ? "bg-[#116E63] text-white" : "text-[#111827]"
+                  }`}
+                >
+                  <span className="text-[11px] font-medium opacity-80">
+                    {hariPendek[tanggal.getDay()]}
+                  </span>
+                  <span className="text-[18px] font-bold">{tanggal.getDate()}</span>
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" onClick={() => setMinggu(minggu + 1)} aria-label="Minggu berikutnya">
+            <ChevronRight size={20} className="text-[#9CA3AF]" />
+          </button>
+        </div>
+      </Panel>
 
-      {!loading && !error && jadwal.length === 0 && (
-        <Card>
-          <EmptyState
-            icon={CalendarDays}
-            title="Belum ada jadwal kelas"
-            description="Jadwal pertemuan akan muncul setelah kamu terdaftar di sebuah course."
-            action={
-              <Link
-                to="/mahasiswa/kursus"
-                className="mt-5 inline-block rounded-lg bg-[#0E5C46] px-5 py-2.5 text-[13px] font-bold text-white hover:bg-[#0A4736]"
-              >
-                Lihat Short Course
-              </Link>
-            }
-          />
-        </Card>
+      <h2 className="px-1 text-[16px] font-semibold text-[#111827]">{judul}</h2>
+
+      {loading && <Loading label="Memuat data..." />}
+      {!loading && filtered.length === 0 && (
+        <EmptyPanel title="Tidak ada jadwal kelas pada tanggal ini." />
       )}
 
-      {!loading && !error && jadwal.length > 0 && (
-        <div className="space-y-5">
-          {Object.entries(grouped).map(([tanggal, items]) => (
-            <Card key={tanggal}>
-              <div className="flex items-center gap-2 border-b border-gray-100 bg-[#F7FAF9] px-6 py-3.5">
-                <CalendarDays size={15} className="text-[#167A61]" aria-hidden="true" />
-                <h2 className="text-[13px] font-bold text-[#1E293B]">
-                  {formatTanggal(tanggal)}
-                </h2>
-                <span className="text-xs text-[#64748B]">({items.length} pertemuan)</span>
+      {!loading &&
+        filtered.map((item, index) => (
+          <Link
+            key={item.id || index}
+            to={`/mahasiswa/sesi/${item.id}`}
+            className="flex gap-4 rounded-2xl bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
+          >
+            <img src="/mobile-assets/dosen.jpg" alt="" className="h-24 w-[120px] shrink-0 rounded-lg object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[14px] font-bold text-[#111827]">{item.title}</p>
+              <p className="mt-1 text-[12px] text-[#9CA3AF]">{item.pertemuan}</p>
+              <p className="mt-1 text-[12px] font-bold text-[#EF4444]">{item.time}</p>
+              <div className="mt-2 flex items-center gap-2">
+                <img src={item.avatar || "/mobile-assets/dosen.jpg"} alt="" className="h-5 w-5 rounded-full object-cover" />
+                <span className="truncate text-[14px] font-semibold text-[#111827]">{item.dosen}</span>
+                <span className="text-[12px] text-[#9CA3AF]">Pengajar</span>
               </div>
-              <ul>
-                {items.map((item, index) => (
-                  <li
-                    key={item.id || `${tanggal}-${index}`}
-                    className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-100 px-6 py-5 last:border-b-0"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-[15px] font-bold text-[#1E293B]">
-                          {item.title}
-                        </h3>
-                        <span className="rounded-full bg-[#EAF2EE] px-2.5 py-0.5 text-[11px] font-bold text-[#0E5C46]">
-                          {item.method === "synchronous"
-                            ? "Sinkron"
-                            : item.method === "asynchronous"
-                              ? "Asinkron"
-                              : item.method || "-"}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[13px] text-[#64748B]">{item.pertemuan}</p>
-                      <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] text-[#64748B]">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock3 size={13} className="text-[#167A61]" aria-hidden="true" />
-                          {item.time}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <UserRound size={13} className="text-[#167A61]" aria-hidden="true" />
-                          {item.dosen}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin size={13} className="text-[#167A61]" aria-hidden="true" />
-                          {item.course}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-2">
-                      {item.link_kelas_daring && (
-                        <a
-                          href={item.link_kelas_daring}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[12px] font-bold text-[#167A61] hover:underline"
-                        >
-                          Join kelas daring
-                        </a>
-                      )}
-                      {item.id_jadwal && (
-                        <Link
-                          to={`/mahasiswa/kursus/${item.id_jadwal}`}
-                          className="text-[12px] font-bold text-[#167A61] hover:underline"
-                        >
-                          Detail course
-                        </Link>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
+            </div>
+          </Link>
+        ))}
+
+      {bukaBulan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
+          <div className="w-full max-w-[340px] rounded-2xl bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between">
+              <button type="button" onClick={() => setBukaBulan(false)} aria-label="Bulan sebelumnya">
+                <ChevronLeft size={20} />
+              </button>
+              <p className="text-[18px] font-bold">{awalMinggu.getFullYear()}</p>
+              <button type="button" onClick={() => setBukaBulan(false)} aria-label="Bulan berikutnya">
+                <ChevronRight size={20} />
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {bulan.map((nama, index) => (
+                <button
+                  key={nama}
+                  type="button"
+                  onClick={() => {
+                    const tanggal = new Date(awalMinggu.getFullYear(), index, 1);
+                    setPilih(kunci(tanggal));
+                    const hari = (tanggal.getDay() + 6) % 7;
+                    const awal = tambahHari(tanggal, -hari);
+                    const dasar = new Date(sekarang);
+                    const hariIni = (dasar.getDay() + 6) % 7;
+                    const dasarAwal = tambahHari(dasar, -hariIni);
+                    setMinggu(Math.round((awal - dasarAwal) / (7 * 86400000)));
+                    setBukaBulan(false);
+                  }}
+                  className="w-full rounded-lg bg-[#F8FAFC] px-2 py-3 text-center text-[14px] font-semibold text-[#4B5563]"
+                >
+                  {nama}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setBukaBulan(false)}
+              className="mt-4 w-full rounded-lg bg-[#116E63] py-2.5 text-[14px] font-bold text-white"
+            >
+              Tutup
+            </button>
+          </div>
         </div>
       )}
     </div>

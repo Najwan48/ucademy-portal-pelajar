@@ -1,28 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Award, Download, Search, ShieldCheck } from "lucide-react";
+import { Search } from "lucide-react";
 import { usePesertaProgres } from "../../hooks/usePesertaProgres";
 import sertifikatService from "../../services/sertifikatService";
-import {
-  Card,
-  EmptyState,
-  LoadingState,
-  PageIntro,
-  formatTanggal,
-} from "../../components/mahasiswa/PageUI";
+import { EmptyPanel, Loading, Panel } from "../../components/mahasiswa/MobileUI";
 
 export default function Sertifikat() {
   const { progres, loading: loadingProgres } = usePesertaProgres();
-  const [sertifikat, setSertifikat] = useState([]);
+  const [daftar, setDaftar] = useState([]);
   const [loading, setLoading] = useState(true);
   const [keyword, setKeyword] = useState("");
-  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (loadingProgres || progres.length === 0) {
-      setLoading(false);
-      return;
-    }
+    if (loadingProgres) return;
     let active = true;
     Promise.all(
       progres.map(async (item) => {
@@ -33,10 +23,12 @@ export default function Sertifikat() {
           return [];
         }
       }),
-    )
-      .then((hasil) => active && setSertifikat(hasil.flat()))
-      .catch(() => active && setError("Sertifikat belum dapat dimuat."))
-      .finally(() => active && setLoading(false));
+    ).then((hasil) => {
+      if (active) {
+        setDaftar(hasil.flat());
+        setLoading(false);
+      }
+    });
     return () => {
       active = false;
     };
@@ -44,113 +36,100 @@ export default function Sertifikat() {
 
   const hasil = useMemo(() => {
     const q = keyword.trim().toLowerCase();
-    if (!q) return sertifikat;
-    return sertifikat.filter((item) =>
-      `${item.nomor_sertifikat} ${item.course}`.toLowerCase().includes(q),
+    if (!q) return daftar;
+    return daftar.filter((item) =>
+      `${item.course} ${item.nomor_sertifikat}`.toLowerCase().includes(q),
     );
-  }, [keyword, sertifikat]);
+  }, [daftar, keyword]);
 
   const unduh = async (item) => {
     try {
       const res = await sertifikatService.download(item.id_sertifikat);
       if (res.data?.url) window.open(res.data.url, "_blank", "noreferrer");
-      else setError("File sertifikat belum tersedia.");
     } catch {
-      setError("File sertifikat belum tersedia.");
+      /* file belum tersedia */
     }
   };
 
+  const label = (item) => {
+    const tipe = (item.tipe_sertifikat || "").toLowerCase();
+    if (tipe.includes("kelulusan")) return "Kelulusan";
+    if (tipe.includes("nilai")) return "Daftar Nilai";
+    return "Pelatihan";
+  };
+
   return (
-    <div className="space-y-6">
-      <PageIntro
-        title="Sertifikat"
-        description="Sertifikat course yang sudah kamu selesaikan."
-        action={
-          <Link
-            to="/mahasiswa/sertifikat/verifikasi"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#167A61] px-4 py-2 text-[12px] font-bold text-[#0E5C46] transition hover:bg-[#EAF2EE]"
-          >
-            <ShieldCheck size={15} aria-hidden="true" />
-            Verifikasi sertifikat
-          </Link>
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-[16px] font-bold text-[#111827]">Daftar Sertifikat</h1>
+        <Link
+          to="/mahasiswa/sertifikat/verifikasi"
+          className="rounded-lg bg-[#116E63] px-3 py-2 text-[13px] font-bold text-white shadow-[0_4px_8px_rgba(17,110,99,0.25)]"
+        >
+          Verifikasi
+        </Link>
+      </div>
 
-      {sertifikat.length > 0 && (
-        <div className="relative">
-          <Search
-            size={17}
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={keyword}
-            onChange={(event) => setKeyword(event.target.value)}
-            placeholder="Cari nomor sertifikat atau course..."
-            aria-label="Cari sertifikat"
-            className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-11 pr-4 text-sm outline-none focus:border-[#167A61] focus:ring-2 focus:ring-[#167A61]/20"
-          />
-        </div>
-      )}
+      <div className="relative">
+        <input
+          value={keyword}
+          onChange={(event) => setKeyword(event.target.value)}
+          placeholder="Cari kursus atau pengajar..."
+          aria-label="Cari kursus atau pengajar"
+          className="h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-4 pr-10 text-[13px] outline-none placeholder:text-[#9CA3AF] focus:border-[#116E63]"
+        />
+        <Search size={17} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" aria-hidden="true" />
+      </div>
 
-      {(loading || loadingProgres) && <LoadingState label="Memuat sertifikat..." />}
-      {error && <p className="text-[13px] text-red-600">{error}</p>}
+      <p className="text-[14px] font-medium text-[#4B5563]">
+        Sertifikat Kursus yang Diselesaikan
+      </p>
 
+      {(loading || loadingProgres) && <Loading label="Memuat data..." />}
       {!loading && !loadingProgres && hasil.length === 0 && (
-        <Card>
-          <EmptyState
-            icon={Award}
-            title="Belum ada sertifikat"
-            description="Sertifikat akan diterbitkan setelah course selesai dan kelayakan kamu diverifikasi pengajar."
-          />
-        </Card>
+        <EmptyPanel title="Belum ada sertifikat diterbitkan." />
       )}
 
-      {!loading && !loadingProgres && hasil.length > 0 && (
-        <div className="grid gap-5 md:grid-cols-2">
-          {hasil.map((item) => (
-            <Card key={item.id_sertifikat} className="flex flex-col p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF2EE] text-[#0E5C46]">
-                  <Award size={20} aria-hidden="true" />
-                </div>
-                <span className="rounded-full bg-[#D1FAE5] px-2.5 py-1 text-[11px] font-bold text-[#065F46]">
-                  LULUS
-                </span>
-              </div>
-              <h2 className="mt-4 text-[15px] font-bold text-[#1E293B]">
-                {item.course}
-              </h2>
-              <p className="mt-1 text-[12px] text-[#64748B]">
-                {item.peserta?.mahasiswa?.nama_lengkap || item.nama_peserta || "-"}
+      {!loading &&
+        !loadingProgres &&
+        hasil.map((item) => (
+          <Panel key={item.id_sertifikat} className="overflow-hidden p-0">
+            <img
+              src="/mobile-assets/sertifikat.png"
+              alt=""
+              className="h-32 w-full object-cover"
+            />
+            <div className="p-4">
+              <p className="text-[14px] font-bold text-[#111827]">
+                {`Sertifikat ${label(item)}`}
               </p>
-              <dl className="mt-4 space-y-1.5 text-[12px]">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-[#64748B]">Nomor sertifikat</dt>
-                  <dd className="font-bold text-[#1E293B]">
-                    {item.nomor_sertifikat}
-                  </dd>
+              <p className="mt-1 text-[13px] text-[#6B7280]">{item.course}</p>
+              <div className="mt-3 space-y-1.5">
+                <div className="flex justify-between gap-3 text-[13px]">
+                  <span className="text-[#6B7280]">Nomor Sertifikat</span>
+                  <span className="font-semibold text-[#111827]">{item.nomor_sertifikat}</span>
                 </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-[#64748B]">Tanggal terbit</dt>
-                  <dd className="font-bold text-[#1E293B]">
-                    {formatTanggal(item.tanggal_terbit)}
-                  </dd>
+                <div className="flex justify-between gap-3 text-[13px]">
+                  <span className="text-[#6B7280]">Tanggal terbit</span>
+                  <span className="font-semibold text-[#111827]">
+                    {item.tanggal_terbit
+                      ? new Date(item.tanggal_terbit).toLocaleDateString("id-ID", {
+                          day: "numeric", month: "long", year: "numeric",
+                        })
+                      : "-"}
+                  </span>
                 </div>
-              </dl>
+              </div>
               <button
                 type="button"
                 onClick={() => unduh(item)}
-                className="mt-5 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0E5C46] px-4 py-2.5 text-[12px] font-bold text-white transition hover:bg-[#0A4736]"
+                className="mt-4 w-full border-t border-[#F3F4F6] bg-[#FAFAFA] py-3 text-[14px] font-semibold text-[#116E63]"
               >
-                <Download size={14} aria-hidden="true" />
-                Unduh sertifikat
+                Unduh Sertifikat
               </button>
-            </Card>
-          ))}
-        </div>
-      )}
+            </div>
+          </Panel>
+        ))}
     </div>
   );
 }

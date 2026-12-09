@@ -1,193 +1,230 @@
-import { AlertCircle, BookOpen, CalendarDays, RefreshCw } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Award,
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  GraduationCap,
+  QrCode,
+  Search,
+  TrendingUp,
+} from "lucide-react";
 import { usePesertaDashboard } from "../../hooks/usePesertaDashboard";
-import { usePesertaKursus } from "../../hooks/usePesertaKursus";
+import { Panel, SectionTitle, Chip } from "../../components/mahasiswa/MobileUI";
 
-function ProgressRing({ value }) {
-  const radius = 52;
-  const circumference = 2 * Math.PI * radius;
-  const filled = (Math.min(Math.max(value, 0), 100) / 100) * circumference;
+const saran = [
+  "Kuis html",
+  "Materi kalkukus",
+  "Live class",
+  "Materi pemprogram berbasis web",
+];
 
+const menu = [
+  { label: "Kursus", path: "/mahasiswa/kursus", icon: BookOpen },
+  { label: "Jadwal", path: "/mahasiswa/jadwal", icon: CalendarDays },
+  { label: "Materi", path: "/mahasiswa/materi", icon: ClipboardList },
+  { label: "Tugas\n&Kuis", path: "/mahasiswa/tugas", icon: ClipboardList },
+  { label: "Progress\nbelajar", path: "/mahasiswa/progres", icon: TrendingUp },
+  { label: "Lihat nilai", path: "/mahasiswa/nilai", icon: GraduationCap },
+  { label: "Sertifikat", path: "/mahasiswa/sertifikat", icon: Award },
+  { label: "Verifikasi", path: "/mahasiswa/sertifikat/verifikasi", icon: QrCode },
+];
+
+function CardSesi({ item }) {
   return (
-    <div className="relative h-32 w-32">
-      <svg className="h-full w-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r={radius} fill="none" stroke="#E5EDE9" strokeWidth="9" />
-        <circle
-          cx="60"
-          cy="60"
-          r={radius}
-          fill="none"
-          stroke="#0E5C46"
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeDasharray={`${filled} ${circumference}`}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold text-[#0E5C46]">{value}%</span>
-        <span className="text-[11px] font-semibold text-[#64748B]">selesai</span>
-      </div>
-    </div>
-  );
-}
-
-function EmptyState({ icon: Icon, title, description }) {
-  return (
-    <div className="flex flex-col items-center px-6 py-10 text-center">
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF2EE] text-[#167A61]">
-        <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
-      </div>
-      <p className="text-sm font-bold text-[#1E293B]">{title}</p>
-      <p className="mt-1 max-w-[280px] text-[13px] leading-relaxed text-[#64748B]">
-        {description}
+    <Link
+      to={`/mahasiswa/sesi/${item.id}`}
+      className="block min-w-[260px] rounded-[20px] border border-[#E5E7EB] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
+    >
+      <p className="text-[14px] font-bold text-[#111827]">{item.title}</p>
+      <p className="mt-1 text-[12px] text-[#6B7280]">{item.pertemuan}</p>
+      <p className="mt-2 text-[12px] font-bold text-[#116E63]">
+        {item.date} · {item.time}
       </p>
-    </div>
+      <p className="mt-1 text-[11px] text-[#9CA3AF]">{item.lecturer}</p>
+    </Link>
   );
 }
 
 export default function MahasiswaDashboard() {
-  const { dashboard, loading, error, refetch } = usePesertaDashboard();
-  const { courses } = usePesertaKursus();
-  const diambil = courses.diambil ?? [];
+  const navigate = useNavigate();
+  const { dashboard } = usePesertaDashboard();
+  const [keyword, setKeyword] = useState("");
+  const [adzan, setAdzan] = useState({ name: "Memuat...", time: "--:--" });
 
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1E293B]">Dashboard Pelajar</h1>
-          <p className="mt-1 text-sm text-[#64748B]">Memuat data dashboard...</p>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    const hari = new Date();
+    const url = `https://api.myquran.com/v2/sholat/jadwal/1301/${hari.getFullYear()}/${hari.getMonth() + 1}/${hari.getDate()}`;
+    fetch(url)
+      .then((res) => res.json())
+      .then((json) => {
+        const jadwal = json?.data?.jadwal;
+        if (jadwal) {
+          const sekarang = new Date();
+          const menit = sekarang.getHours() * 60 + sekarang.getMinutes();
+          const urut = ["Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya"];
+          const berikut =
+            urut.map((nama) => ({ name: nama, time: jadwal[nama.toLowerCase()] }))
+              .find((item) => {
+                const [jam, menitValue] = (item.time || "00:00").split(":");
+                return Number(jam) * 60 + Number(menitValue) > menit;
+              }) || { name: "Subuh", time: jadwal.subuh };
+          setAdzan(berikut);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
-  if (error) {
-    return (
-      <div className="max-w-lg rounded-2xl border border-red-100 bg-white p-7 shadow-sm">
-        <div className="flex gap-3">
-          <AlertCircle className="mt-0.5 shrink-0 text-red-500" size={20} aria-hidden="true" />
-          <div>
-            <p className="text-sm font-bold text-[#1E293B]">Dashboard belum dapat dimuat</p>
-            <p className="mt-1 text-[13px] text-[#64748B]">{error}</p>
-            <button
-              type="button"
-              onClick={refetch}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#0E5C46] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#0A4736] focus:outline-none focus:ring-2 focus:ring-[#167A61] focus:ring-offset-2"
-            >
-              <RefreshCw size={14} aria-hidden="true" />
-              Coba lagi
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const cari = (event) => {
+    event.preventDefault();
+    navigate(`/mahasiswa/cari?q=${encodeURIComponent(keyword)}`);
+  };
 
-  const { user, progress, jadwal_hari_ini: jadwal, materi_terbaru: materi } = dashboard;
+  const jadwal = dashboard.jadwal_hari_ini || [];
+  const materi = dashboard.materi_terbaru || [];
 
   return (
-    <div className="space-y-7">
-      <section>
-        <h1 className="text-2xl font-bold text-[#1E293B]">Dashboard Pelajar</h1>
-        <p className="mt-1 text-sm text-[#64748B]">
-          Portal Pelajar u Academy untuk mengakses pembelajaran short course.
-        </p>
+    <div className="space-y-5">
+      <section className="rounded-[20px] bg-white p-5 shadow-[0_2px_12px_rgba(17,110,99,0.08)]">
+        <h2 className="mb-4 text-center text-[16px] font-bold text-[#111827]">
+          Hari ini mau belajar apa ?
+        </h2>
+        <form onSubmit={cari} className="flex gap-2">
+          <input
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            placeholder="Cari materi, topik, atau soal apapun"
+            aria-label="Cari materi, topik, atau soal apapun"
+            className="h-11 flex-1 rounded-[20px] border border-[#E5E7EB] bg-[#F9FAFB] px-4 text-[14px] outline-none placeholder:text-[#9CA3AF] focus:border-[#116E63]"
+          />
+          <button
+            type="submit"
+            aria-label="Cari"
+            className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#116E63] text-white"
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+        </form>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <span className="self-center text-[14px] text-[#6B7280]">Misal</span>
+          {saran.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => navigate(`/mahasiswa/cari?q=${encodeURIComponent(item)}`)}
+              className="rounded-md bg-[#E8EFEA] px-3 py-1.5 text-[12px] font-medium text-[#6B7280]"
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-            <div className="flex items-center gap-2 border-b border-gray-100 px-7 py-5">
-              <CalendarDays size={17} className="text-[#167A61]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#1E293B]">Jadwal hari ini</h2>
-            </div>
-
-            {jadwal.length === 0 ? (
-              <EmptyState
-                icon={CalendarDays}
-                title="Belum ada jadwal hari ini"
-                description="Sesi yang dijadwalkan hari ini akan muncul di sini."
-              />
-            ) : (
-              <ul className="divide-y divide-gray-100">
-                {jadwal.map((item) => (
-                  <li key={item.id} className="px-7 py-5">
-                    <p className="text-sm font-bold text-[#1E293B]">{item.title}</p>
-                    <p className="mt-1 text-[13px] text-[#64748B]">
-                      {item.pertemuan} · {item.time} · {item.lecturer}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-            <div className="flex items-center gap-2 border-b border-gray-100 px-7 py-5">
-              <BookOpen size={17} className="text-[#167A61]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[#1E293B]">Materi terbaru</h2>
-            </div>
-
-            {materi.length === 0 ? (
-              <EmptyState
-                icon={BookOpen}
-                title="Belum ada materi"
-                description="Materi dari course yang kamu ikuti akan muncul di sini."
-              />
-            ) : (
-              <ul className="divide-y divide-gray-100">
-                {materi.map((item) => (
-                  <li key={item.id} className="px-7 py-5">
-                    <p className="text-sm font-bold text-[#1E293B]">{item.title}</p>
-                    <p className="mt-1 text-[13px] text-[#64748B]">{item.course ?? "Kursus"}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+      <div className="relative overflow-hidden rounded-2xl bg-[#116E63] p-5 text-white shadow-[0_4px_12px_rgba(17,110,99,0.25)]">
+        <img
+          src="/mobile-assets/progress-illustration.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute -right-4 top-3 h-24 w-24 rounded-full object-cover opacity-25"
+        />
+        <p className="whitespace-pre-line text-[16px] font-bold leading-[22px]">
+          {"Progress pembelajaran\nkamu"}
+        </p>
+        <p className="mt-2 max-w-[75%] whitespace-pre-line text-[13px] leading-[18px] text-white/90">
+          {`Kamu menyelesaikan ${dashboard.progress?.completed_modules ?? 0} modul\npembelajaran bulan ini. Pertahankan\nsemangat kamu!`}
+        </p>
+        <div className="mt-4 flex items-center gap-3">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/30">
+            <div
+              className="h-full rounded-full bg-[#F5A623]"
+              style={{ width: `${dashboard.progress?.percentage ?? 0}%` }}
+            />
+          </div>
+          <span className="text-[13px] font-bold">
+            {dashboard.progress?.percentage ?? 0}%
+          </span>
         </div>
+        <Link
+          to="/mahasiswa/progres"
+          className="mt-4 inline-block rounded-lg bg-white px-4 py-2 text-[13px] font-extrabold text-[#4B5563]"
+        >
+          Lihat progress
+        </Link>
+      </div>
 
-        <div className="space-y-6">
-          <section className="rounded-2xl border border-gray-100 border-l-4 border-l-[#0E5C46] bg-white p-7 shadow-sm">
-            <h2 className="text-base font-bold text-[#1E293B]">Progres belajar</h2>
-            <p className="mt-1 text-[13px] text-[#64748B]">
-              {user.nama_lengkap || "Pelajar"} telah menyelesaikan {progress.completed_modules} modul.
-            </p>
-            <div className="mt-6 flex justify-center">
-              <ProgressRing value={progress.percentage} />
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-gray-100 bg-white p-7 shadow-sm">
-            <h2 className="text-base font-bold text-[#1E293B]">Course saya</h2>
-            {diambil.length === 0 ? (
-              <p className="mt-3 text-[13px] leading-relaxed text-[#64748B]">
-                Belum ada course yang diikuti. Course yang tersedia bisa dilihat dari{" "}
-                <Link to="/mahasiswa/kursus" className="font-bold text-[#167A61] hover:underline">
-                  katalog
-                </Link>
-                .
-              </p>
-            ) : (
-              <ul className="mt-3 space-y-2">
-                {diambil.map((course) => (
-                  <li key={course.id}>
-                    <Link
-                      to={`/mahasiswa/kursus/${course.id}`}
-                      className="flex items-center justify-between rounded-xl border border-gray-100 px-4 py-3 hover:border-[#167A61]/30 hover:bg-[#F0FDF9]"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#1E293B] truncate">{course.title}</p>
-                        <p className="text-[13px] text-[#64748B]">{course.type}</p>
-                      </div>
-                      <span className="ml-3 shrink-0 text-[13px] font-bold text-[#167A61]">→</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+      <Panel>
+        <div className="grid grid-cols-4 gap-y-5">
+          {menu.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                to={item.path}
+                className="flex flex-col items-center gap-2 text-center"
+              >
+                <span className="flex h-[58px] w-[58px] items-center justify-center rounded-2xl bg-[#E5E7EB] text-[#116E63]">
+                  <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+                </span>
+                <span className="whitespace-pre-line text-[12px] font-medium leading-4 text-[#111827]">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
         </div>
+      </Panel>
+
+      <section>
+        <SectionTitle>Jadwal hari ini</SectionTitle>
+        {jadwal.length === 0 ? (
+          <Panel className="py-8 text-center text-[13px] text-[#6B7280]">
+            Tidak ada jadwal kursus hari ini.
+          </Panel>
+        ) : (
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {jadwal.map((item, index) => (
+              <CardSesi key={item.id || index} item={item} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <SectionTitle>Materi terbaru</SectionTitle>
+        {materi.length === 0 ? (
+          <Panel className="py-8 text-center text-[13px] text-[#6B7280]">
+            Belum ada materi terbaru.
+          </Panel>
+        ) : (
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {materi.map((item, index) => (
+              <Link
+                key={item.id || index}
+                to={`/mahasiswa/sesi/${item.id_sesi || item.sesi?.id_sesi || ""}`}
+                className="block min-w-[260px] rounded-[20px] border border-[#E5E7EB] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
+              >
+                <Chip>Pengajar Utama</Chip>
+                <p className="mt-2 text-[14px] font-bold text-[#111827]">
+                  {item.title}
+                </p>
+                <p className="mt-1 text-[12px] text-[#6B7280]">{item.course}</p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <div className="fixed bottom-[84px] right-0 z-30 flex items-center rounded-l-[24px] bg-[#116E63] py-2.5 pl-4 pr-6 shadow-[0_3px_6px_rgba(0,0,0,0.2)]">
+        <span className="text-[11px] font-semibold text-white">
+          {`> Adzan berikutnya : ${adzan.name} (${adzan.time})`}
+        </span>
+        <img
+          src="/mobile-assets/entypo_sound.png"
+          alt=""
+          aria-hidden="true"
+          className="ml-3 h-5 w-5 brightness-0 invert"
+        />
       </div>
     </div>
   );
