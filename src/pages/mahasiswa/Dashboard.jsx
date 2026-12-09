@@ -35,7 +35,7 @@ function CardSesi({ item }) {
   return (
     <Link
       to={`/mahasiswa/sesi/${item.id}`}
-      className="block min-w-[260px] rounded-[20px] border border-[#E5E7EB] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
+      className="block rounded-[20px] border border-[#E5E7EB] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
     >
       <p className="text-[14px] font-bold text-[#111827]">{item.title}</p>
       <p className="mt-1 text-[12px] text-[#6B7280]">{item.pertemuan}</p>
@@ -85,7 +85,8 @@ export default function MahasiswaDashboard() {
   const materi = dashboard.materi_terbaru || [];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
       <section className="rounded-[20px] bg-white p-5 shadow-[0_2px_12px_rgba(17,110,99,0.08)]">
         <h2 className="mb-4 text-center text-[16px] font-bold text-[#111827]">
           Hari ini mau belajar apa ?
@@ -152,9 +153,10 @@ export default function MahasiswaDashboard() {
           Lihat progress
         </Link>
       </div>
+      </div>
 
       <Panel>
-        <div className="grid grid-cols-4 gap-y-5">
+        <div className="grid grid-cols-4 gap-y-5 sm:grid-cols-8">
           {menu.map((item) => {
             const Icon = item.icon;
             return (
@@ -175,6 +177,7 @@ export default function MahasiswaDashboard() {
         </div>
       </Panel>
 
+      <div className="grid gap-6 lg:grid-cols-2">
       <section>
         <SectionTitle>Jadwal hari ini</SectionTitle>
         {jadwal.length === 0 ? (
@@ -182,7 +185,7 @@ export default function MahasiswaDashboard() {
             Tidak ada jadwal kursus hari ini.
           </Panel>
         ) : (
-          <div className="flex gap-3 overflow-x-auto pb-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             {jadwal.map((item, index) => (
               <CardSesi key={item.id || index} item={item} />
             ))}
@@ -197,12 +200,12 @@ export default function MahasiswaDashboard() {
             Belum ada materi terbaru.
           </Panel>
         ) : (
-          <div className="flex gap-3 overflow-x-auto pb-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             {materi.map((item, index) => (
               <Link
                 key={item.id || index}
                 to={`/mahasiswa/sesi/${item.id_sesi || item.sesi?.id_sesi || ""}`}
-                className="block min-w-[260px] rounded-[20px] border border-[#E5E7EB] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
+                className="block rounded-[20px] border border-[#E5E7EB] bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
               >
                 <Chip>Pengajar Utama</Chip>
                 <p className="mt-2 text-[14px] font-bold text-[#111827]">
@@ -214,8 +217,9 @@ export default function MahasiswaDashboard() {
           </div>
         )}
       </section>
+      </div>
 
-      <div className="fixed bottom-[84px] right-0 z-30 flex items-center rounded-l-[24px] bg-[#116E63] py-2.5 pl-4 pr-6 shadow-[0_3px_6px_rgba(0,0,0,0.2)]">
+      <div className="fixed bottom-6 right-6 z-30 flex items-center rounded-xl bg-[#116E63] px-5 py-3 shadow-[0_3px_10px_rgba(17,110,99,0.35)]">
         <span className="text-[11px] font-semibold text-white">
           {`> Adzan berikutnya : ${adzan.name} (${adzan.time})`}
         </span>

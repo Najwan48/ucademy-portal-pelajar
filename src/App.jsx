@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
 import AuthLayout from "./layouts/auth/AuthLayout";
-import MobileShell from "./layouts/mahasiswa/MobileShell";
+import DashboardShell from "./layouts/mahasiswa/DashboardShell";
 import MobileLogin from "./pages/auth/MobileLogin";
 import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
@@ -49,7 +49,7 @@ function App() {
           path="/mahasiswa"
           element={
             <ProtectedRoute allowedRole="mahasiswa">
-              <MobileShell />
+              <DashboardShell />
             </ProtectedRoute>
           }
         >

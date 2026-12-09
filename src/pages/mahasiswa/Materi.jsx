@@ -97,7 +97,7 @@ export default function Materi() {
           {daftar.length === 0 ? (
             <EmptyPanel title="Kursus tidak ditemukan." />
           ) : (
-            <div className="space-y-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {daftar.map((item) => (
                 <button
                   key={item.id}

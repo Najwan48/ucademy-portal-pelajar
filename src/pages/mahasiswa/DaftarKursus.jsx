@@ -173,8 +173,9 @@ export default function DaftarKursus() {
         </div>
       )}
 
-      {!loading &&
-        daftar.map((item) => (
+      {!loading && (
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        {daftar.map((item) => (
           <Link
             key={item.id}
             to={`/mahasiswa/kursus/${item.id}`}
@@ -205,6 +206,8 @@ export default function DaftarKursus() {
             </div>
           </Link>
         ))}
+      </div>
+      )}
 
       {filter && (
         <FilterSheet
