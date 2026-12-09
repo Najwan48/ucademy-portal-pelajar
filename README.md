@@ -1,16 +1,68 @@
-# React + Vite
+# Portal Pelajar u Academy
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portal web untuk Pelajar mengakses short course di sistem u Academy. Tampilan
+dan teks mengikuti aplikasi mobile (`lms-mobile`), disesuaikan untuk browser.
 
-Currently, two official plugins are available:
+## Fitur
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Login Pelajar, registrasi, lupa password, reset password
+- Beranda: pencarian, kartu progres, menu 8 fitur, jadwal hari ini, materi terbaru
+- Short Course: daftar Diambil/Tersedia, pencarian, filter, enroll dengan token
+- Detail Kursus: pertemuan, tugas & kuis, materi dibagikan
+- Materi, Jadwal Kelas (kalender minggu/bulan), Detail Sesi
+- Tugas & Kuis, Forum Diskusi, Evaluasi Pengajar
+- Lihat Nilai, Progres Belajar, Sertifikat & Verifikasi
+- Notifikasi, Profil, Ubah Password, Bantuan, Tentang Kami
 
-## React Compiler
+## Teknologi
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React 19 + Vite 8 + Tailwind CSS 3 + React Router 7 + Axios + Formik/Yup.
+Backend Laravel berada di folder terpisah (`lms-backend`) dan tidak diubah.
 
-## Expanding the ESLint configuration
+## Menjalankan
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```powershell
+# Backend (terminal 1)
+cd D:\U-Academy\lms-backend
+php artisan serve
+
+# Frontend (terminal 2)
+cd D:\U-Academy\ucademy-portal-pelajar
+npm install
+npm run dev
+```
+
+Buka **http://localhost:5173/login-pelajar**
+
+Build produksi: `npm run build` → folder `dist/`.
+
+## Akun demo
+
+| Role | Email | Password |
+|---|---|---|
+| Pelajar | `andi@lms.com` | `password123` |
+
+Token enrollment: `DEMO01` (Dasar Fotografi), `DEMO02` (Menulis Konten Digital),
+`DEMO03` (Literasi Keuangan).
+
+> Data course di atas hanya dummy lokal untuk keperluan demo. Database
+> produksi akan diisi oleh pihak kampus.
+
+## Struktur
+
+```
+src/
+  components/       komponen UI bersama
+  config/           konfigurasi API
+  data/             data fakultas/prodi
+  hooks/            state & data Pelajar
+  layouts/          AuthLayout dan MobileShell (header + bottom tab)
+  pages/auth/       login, register, forgot/reset password
+  pages/mahasiswa/  seluruh halaman Portal Pelajar
+  schemas/          validasi form
+  services/         pemanggil API
+public/mobile-assets/  aset yang disalin dari APK
+docs/                rencana & screenshot dokumentasi
+```
+
+Dokumentasi tambahan: `docs/portal-pelajar-plan.md`, screenshot di `docs/`.
