@@ -90,9 +90,9 @@ export default function Sertifikat() {
         <EmptyPanel title="Belum ada sertifikat diterbitkan." />
       )}
 
-      {!loading &&
-        !loadingProgres &&
-        hasil.map((item) => (
+      {!loading && !loadingProgres && hasil.length > 0 && (
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {hasil.map((item) => (
           <Panel key={item.id_sertifikat} className="overflow-hidden p-0">
             <img
               src="/mobile-assets/sertifikat.png"
@@ -130,6 +130,8 @@ export default function Sertifikat() {
             </div>
           </Panel>
         ))}
+        </div>
+      )}
     </div>
   );
 }

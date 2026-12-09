@@ -50,8 +50,9 @@ export default function Notifikasi() {
       {!loading && items.length === 0 && (
         <EmptyPanel title="Belum ada notifikasi." />
       )}
-      {!loading &&
-        items.map((item) => (
+      {!loading && (
+      <div className="grid gap-4 md:grid-cols-2">
+        {items.map((item) => (
           <button
             key={item.id_notifikasi}
             type="button"
@@ -80,6 +81,8 @@ export default function Notifikasi() {
             </span>
           </button>
         ))}
+      </div>
+      )}
     </div>
   );
 }

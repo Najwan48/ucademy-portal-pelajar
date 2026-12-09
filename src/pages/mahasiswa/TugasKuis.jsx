@@ -66,8 +66,9 @@ export default function TugasKuis() {
         <EmptyPanel title={selected ? "Tidak ada tugas untuk saat ini." : "Kursus tidak ditemukan."} />
       )}
 
-      {!selected &&
-        daftar.map((item) => (
+      {!selected && (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {daftar.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -85,9 +86,12 @@ export default function TugasKuis() {
             </span>
           </button>
         ))}
+      </div>
+      )}
 
-      {selected &&
-        daftar.map((item) => {
+      {selected && (
+      <div className="grid gap-5 lg:grid-cols-2">
+      {daftar.map((item) => {
           const nilai = item.nilai;
           const selesai = item.status_pengerjaan === "sudah_dikerjakan";
           return (
@@ -123,6 +127,8 @@ export default function TugasKuis() {
             </Panel>
           );
         })}
+      </div>
+      )}
     </div>
   );
 }

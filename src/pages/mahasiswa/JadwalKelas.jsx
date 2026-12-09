@@ -104,8 +104,9 @@ export default function JadwalKelas() {
         <EmptyPanel title="Tidak ada jadwal kelas pada tanggal ini." />
       )}
 
-      {!loading &&
-        filtered.map((item, index) => (
+      {!loading && (
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {filtered.map((item, index) => (
           <Link
             key={item.id || index}
             to={`/mahasiswa/sesi/${item.id}`}
@@ -124,6 +125,8 @@ export default function JadwalKelas() {
             </div>
           </Link>
         ))}
+      </div>
+      )}
 
       {bukaBulan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
