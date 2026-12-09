@@ -10,8 +10,9 @@ import ProtectedRoute from "./components/routes/ProtectedRoute";
 import AuthLayout from "./layouts/auth/AuthLayout";
 import AdminDashboardLayout from "./layouts/admin/DashboardLayout";
 import DosenDashboardLayout from "./layouts/dosen/DashboardLayout";
-import MahasiswaDashboardLayout from "./layouts/mahasiswa/DashboardLayout";
+import MobileShell from "./layouts/mahasiswa/MobileShell";
 import LoginForm from "./components/auth/LoginForm";
+import MobileLogin from "./pages/auth/MobileLogin";
 import RegisterForm from "./components/auth/RegistrasiForm";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
@@ -33,6 +34,7 @@ import MahasiswaDashboard from "./pages/mahasiswa/Dashboard";
 import DaftarKursus from "./pages/mahasiswa/DaftarKursus";
 import DetailKursus from "./pages/mahasiswa/DetailKursus";
 import MateriKursus from "./pages/mahasiswa/MateriKursus";
+import Materi from "./pages/mahasiswa/Materi";
 import ProgresBelajar from "./pages/mahasiswa/ProgresBelajar";
 import DetailProgres from "./pages/mahasiswa/DetailProgres";
 import JadwalKelas from "./pages/mahasiswa/JadwalKelas";
@@ -76,7 +78,7 @@ function App() {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginForm role="dosen" />} />
           <Route path="/login-admin" element={<LoginForm role="admin" />} />
-          <Route path="/login-pelajar" element={<LoginForm role="mahasiswa" />} />
+          <Route path="/login-pelajar" element={<MobileLogin />} />
           <Route path="/sso-redirect" element={<RedirectToEportal />} />
           <Route path="/register" element={<RegisterForm />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -135,7 +137,7 @@ function App() {
           path="/mahasiswa"
           element={
             <ProtectedRoute allowedRole="mahasiswa">
-              <MahasiswaDashboardLayout />
+              <MobileShell />
             </ProtectedRoute>
           }
         >
@@ -143,6 +145,7 @@ function App() {
           <Route path="kursus" element={<DaftarKursus />} />
           <Route path="kursus/:idJadwal" element={<DetailKursus />} />
           <Route path="kursus/:idJadwal/materi" element={<MateriKursus />} />
+          <Route path="materi" element={<Materi />} />
           <Route path="jadwal" element={<JadwalKelas />} />
           <Route path="sesi/:idSesi" element={<DetailSesi />} />
           <Route path="tugas" element={<TugasKuis />} />

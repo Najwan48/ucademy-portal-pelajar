@@ -1,180 +1,128 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ClipboardList, ExternalLink } from "lucide-react";
+import { ChevronLeft, Search } from "lucide-react";
 import { usePesertaKursus } from "../../hooks/usePesertaKursus";
 import tugasService from "../../services/tugasService";
-import {
-  Card,
-  EmptyState,
-  LoadingState,
-  PageIntro,
-  formatTanggal,
-} from "../../components/mahasiswa/PageUI";
-
-function statusTugas(tugas) {
-  if (tugas.status_pengerjaan === "sudah_dinilai" || tugas.nilai != null) {
-    return { label: "Sudah dinilai", className: "bg-[#D1FAE5] text-[#065F46]" };
-  }
-  if (tugas.status_pengerjaan === "sudah_dikerjakan") {
-    return { label: "Sudah dikerjakan", className: "bg-[#DBEAFE] text-[#1E40AF]" };
-  }
-  return { label: "Belum dikerjakan", className: "bg-[#FEF3C7] text-[#854D0E]" };
-}
+import { EmptyPanel, Loading, Panel } from "../../components/mahasiswa/MobileUI";
 
 export default function TugasKuis() {
-  const { courses, loading: loadingKursus } = usePesertaKursus();
+  const { courses } = usePesertaKursus();
   const [selected, setSelected] = useState(null);
   const [tugas, setTugas] = useState([]);
   const [loading, setLoading] = useState(false);
-
-  const diambil = courses.diambil || [];
+  const [keyword, setKeyword] = useState("");
 
   useEffect(() => {
-    if (!selected) {
-      setTugas([]);
-      return;
-    }
+    if (!selected) return;
     let active = true;
     setLoading(true);
-    tugasService
-      .getByJadwal(selected.id)
-      .then((data) => {
-        if (active) setTugas(data);
-      })
-      .catch(() => {
-        if (active) setTugas([]);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    tugasService.getByJadwal(selected.id)
+      .then((data) => active && setTugas(data))
+      .catch(() => active && setTugas([]))
+      .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
   }, [selected]);
 
+  const daftar = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    const sumber = selected ? tugas.map((t) => ({ ...t, label: t.judul_tugas })) : (courses.diambil || []).map((c) => ({ ...c, label: `${c.title} ${c.dosen || ""}` }));
+    if (!q) return sumber;
+    return sumber.filter((item) => `${item.label} ${item.deskripsi_tugas || ""}`.toLowerCase().includes(q));
+  }, [keyword, courses, selected, tugas]);
+
   return (
-    <div className="space-y-6">
-      <PageIntro
-        title="Tugas & Kuis"
-        description="Pilih course untuk melihat tugas, batas waktu, dan status pengerjaannya."
-      />
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        {selected && (
+          <button
+            type="button"
+            onClick={() => setSelected(null)}
+            aria-label="Kembali"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#4B5563] shadow-sm"
+          >
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+        )}
+        <h1 className="text-[16px] font-bold text-[#111827]">
+          {selected ? "Daftar Tugas" : "Tugas & Kuis kamu"}
+        </h1>
+      </div>
 
-      {loadingKursus && <LoadingState label="Memuat daftar course..." />}
+      <div className="relative">
+        <input
+          value={keyword}
+          onChange={(event) => setKeyword(event.target.value)}
+          placeholder={selected ? "Cari tugas..." : "Cari kursus atau pengajar..."}
+          aria-label="Cari"
+          className="h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-4 pr-10 text-[13px] outline-none placeholder:text-[#9CA3AF] focus:border-[#116E63]"
+        />
+        <Search size={17} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" aria-hidden="true" />
+      </div>
 
-      {!loadingKursus && diambil.length === 0 && (
-        <Card>
-          <EmptyState
-            icon={ClipboardList}
-            title="Belum ada course yang diikuti"
-            description="Daftar ke course terlebih dahulu untuk melihat tugas dan kuis."
-            action={
-              <Link
-                to="/mahasiswa/kursus"
-                className="mt-5 inline-block rounded-lg bg-[#0E5C46] px-5 py-2.5 text-[13px] font-bold text-white hover:bg-[#0A4736]"
-              >
-                Lihat Short Course
-              </Link>
-            }
-          />
-        </Card>
+      {loading && <Loading label="Memuat data..." />}
+      {!loading && daftar.length === 0 && (
+        <EmptyPanel title={selected ? "Tidak ada tugas untuk saat ini." : "Kursus tidak ditemukan."} />
       )}
 
-      {!loadingKursus && diambil.length > 0 && (
-        <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-          <Card className="h-fit py-2">
-            <p className="px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-[#94A3B8]">
-              Course saya
-            </p>
-            {diambil.map((course) => (
-              <button
-                key={course.id}
-                type="button"
-                onClick={() => setSelected(course)}
-                className={`w-full px-5 py-3 text-left text-[13px] transition ${
-                  selected?.id === course.id
-                    ? "border-l-[3px] border-[#0E5C46] bg-[#EAF2EE] font-bold text-[#0E5C46]"
-                    : "border-l-[3px] border-transparent text-[#475569] hover:bg-[#F7FAF9]"
-                }`}
-              >
-                {course.title}
-              </button>
-            ))}
-          </Card>
+      {!selected &&
+        daftar.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setSelected(item)}
+            className="flex w-full items-center gap-4 rounded-xl bg-white p-4 text-left shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#E0F2F1] text-[16px] font-bold text-[#116E63]">
+              {item.title.slice(0, 2).toUpperCase()}
+            </span>
+            <span>
+              <span className="block text-[15px] font-bold text-[#111827]">{item.title}</span>
+              <span className="mt-1 block text-[14px] text-[#4B5563]">
+                {item.dosen || "Pengajar tidak diketahui"}
+              </span>
+            </span>
+          </button>
+        ))}
 
-          <div className="space-y-4">
-            {!selected && (
-              <Card>
-                <EmptyState
-                  icon={ClipboardList}
-                  title="Pilih sebuah course"
-                  description="Tugas dan kuis dari course tersebut akan tampil di sini."
-                />
-              </Card>
-            )}
-
-            {selected && loading && <LoadingState label="Memuat tugas..." />}
-
-            {selected && !loading && tugas.length === 0 && (
-              <Card>
-                <EmptyState
-                  icon={ClipboardList}
-                  title="Belum ada tugas"
-                  description="Pengajar belum membagikan tugas atau kuis di course ini."
-                />
-              </Card>
-            )}
-
-            {selected &&
-              !loading &&
-              tugas.map((item) => {
-                const status = statusTugas(item);
-                return (
-                  <Card key={item.id} className="p-6">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h2 className="text-[15px] font-bold text-[#1E293B]">
-                          {item.judul_tugas}
-                        </h2>
-                        <p className="mt-1 text-[12px] text-[#64748B]">
-                          {formatTanggal(item.batas_waktu, true)}
-                        </p>
-                      </div>
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${status.className}`}
-                      >
-                        {status.label}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-[13px] leading-relaxed text-[#475569]">
-                      {item.deskripsi_tugas || "Tidak ada deskripsi."}
-                    </p>
-                    <div className="mt-4 flex flex-wrap items-center gap-5">
-                      {item.link_cbt && (
-                        <a
-                          href={item.link_cbt}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#167A61] hover:underline"
-                        >
-                          Kerjakan di CBT
-                          <ExternalLink size={13} aria-hidden="true" />
-                        </a>
-                      )}
-                      {item.id_sesi && (
-                        <Link
-                          to={`/mahasiswa/sesi/${item.id_sesi}`}
-                          className="text-[12px] font-bold text-[#167A61] hover:underline"
-                        >
-                          Lihat detail
-                        </Link>
-                      )}
-                    </div>
-                  </Card>
-                );
-              })}
-          </div>
-        </div>
-      )}
+      {selected &&
+        daftar.map((item) => {
+          const nilai = item.nilai;
+          const selesai = item.status_pengerjaan === "sudah_dikerjakan";
+          return (
+            <Panel key={item.id}>
+              <p className="text-[12px] font-medium text-[#be3147ff]">
+                {`Batas waktu : ${item.batas_waktu ? new Date(item.batas_waktu).toLocaleDateString("id-ID") : "-"}, ${item.batas_waktu ? new Date(item.batas_waktu).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "--:--"}`}
+              </p>
+              <p className="mt-2 text-[14px] font-bold text-[#111827]">{item.judul_tugas}</p>
+              <p className="mt-1 text-[13px] text-[#4B5563]">{item.deskripsi_tugas}</p>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <span
+                  className={`rounded px-2 py-1 text-[11px] font-semibold ${
+                    nilai != null
+                      ? "bg-[#E0F2F1] text-[#116E63]"
+                      : selesai
+                        ? "bg-[#E5E7EB] text-[#4B5563]"
+                        : "bg-[#FEE2E2] text-[#DC2626]"
+                  }`}
+                >
+                  {nilai != null
+                    ? `Sudah Dinilai - ${nilai}`
+                    : selesai
+                      ? "Sudah Dikerjakan"
+                      : "Belum Dikerjakan"}
+                </span>
+                <Link
+                  to={`/mahasiswa/sesi/${item.id_sesi}`}
+                  className="rounded-md bg-[#116E63] px-3 py-2 text-[13px] font-semibold text-white"
+                >
+                  Lihat tugas
+                </Link>
+              </div>
+            </Panel>
+          );
+        })}
     </div>
   );
 }

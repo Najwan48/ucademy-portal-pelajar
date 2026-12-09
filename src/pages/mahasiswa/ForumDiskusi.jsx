@@ -1,33 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { MessageCircle, Pencil, Send, Trash2, X } from "lucide-react";
+import { ChevronLeft, Send, X } from "lucide-react";
 import forumDiskusiService from "../../services/forumDiskusiService";
 import { pesertaKursusDetailService } from "../../services/pesertaKursusDetailService";
 import { usePesertaKursus } from "../../hooks/usePesertaKursus";
 import { useProfile } from "../../hooks/useProfile";
-import {
-  Card,
-  EmptyState,
-  LoadingState,
-  PageIntro,
-  formatTanggal,
-} from "../../components/mahasiswa/PageUI";
+import { EmptyPanel, Loading, Panel } from "../../components/mahasiswa/MobileUI";
 
-function ForumPicker({ onPick }) {
+function PilihPertemuan() {
   const { courses } = usePesertaKursus();
   const navigate = useNavigate();
   const [idJadwal, setIdJadwal] = useState("");
   const [sesi, setSesi] = useState([]);
-  const diambil = courses.diambil || [];
 
   useEffect(() => {
-    if (!idJadwal) {
-      setSesi([]);
-      return;
-    }
+    if (!idJadwal) return;
     let active = true;
-    pesertaKursusDetailService
-      .getSesi(idJadwal)
+    pesertaKursusDetailService.getSesi(idJadwal)
       .then((data) => active && setSesi(data))
       .catch(() => active && setSesi([]));
     return () => {
@@ -36,34 +25,32 @@ function ForumPicker({ onPick }) {
   }, [idJadwal]);
 
   return (
-    <Card className="p-6">
-      <label className="block text-[12px] font-bold text-[#475569]" htmlFor="forum-kursus">
-        Course
+    <Panel>
+      <h2 className="text-[15px] font-bold text-[#111827]">Pilih pertemuan</h2>
+      <label className="mt-4 block text-[13px] font-semibold text-[#374151]" htmlFor="forum-kursus">
+        Kursus
       </label>
       <select
         id="forum-kursus"
         value={idJadwal}
         onChange={(event) => setIdJadwal(event.target.value)}
-        className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#167A61] focus:ring-2 focus:ring-[#167A61]/20"
+        className="mt-2 h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] outline-none"
       >
-        <option value="">Pilih course...</option>
-        {diambil.map((course) => (
-          <option key={course.id} value={course.id}>
-            {course.title}
-          </option>
+        <option value="">Pilih kursus...</option>
+        {(courses.diambil || []).map((item) => (
+          <option key={item.id} value={item.id}>{item.title}</option>
         ))}
       </select>
-
       {idJadwal && (
         <>
-          <label className="mt-5 block text-[12px] font-bold text-[#475569]" htmlFor="forum-sesi">
+          <label className="mt-4 block text-[13px] font-semibold text-[#374151]" htmlFor="forum-sesi">
             Pertemuan
           </label>
           <select
             id="forum-sesi"
-            onChange={(event) => onPick(event.target.value)}
-            className="mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#167A61] focus:ring-2 focus:ring-[#167A61]/20"
             defaultValue=""
+            onChange={(event) => event.target.value && navigate(`/mahasiswa/forum/${event.target.value}`)}
+            className="mt-2 h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] outline-none"
           >
             <option value="">Pilih pertemuan...</option>
             {sesi.map((item) => (
@@ -74,31 +61,28 @@ function ForumPicker({ onPick }) {
           </select>
         </>
       )}
-    </Card>
+    </Panel>
   );
 }
 
 export default function ForumDiskusi() {
   const { idSesi } = useParams();
-  const navigate = useNavigate();
   const { user } = useProfile();
   const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(Boolean(idSesi));
   const [isi, setIsi] = useState("");
   const [balasan, setBalasan] = useState(null);
   const [edit, setEdit] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
+  const [opsi, setOpsi] = useState(null);
+  const [loading, setLoading] = useState(Boolean(idSesi));
 
   const load = async () => {
     if (!idSesi) return;
     setLoading(true);
-    setError(null);
     try {
       const data = await forumDiskusiService.getBySesi(idSesi);
       setMessages(data.data);
-    } catch (err) {
-      setError(err.response?.data?.message || "Forum belum dapat dimuat.");
+    } catch {
+      setMessages([]);
     } finally {
       setLoading(false);
     }
@@ -108,211 +92,176 @@ export default function ForumDiskusi() {
     load();
   }, [idSesi]);
 
-  const userId = user?.id_user;
-
-  const hapus = async (id) => {
-    if (!window.confirm("Hapus pesan ini?")) return;
-    setBusy(true);
-    try {
-      await forumDiskusiService.delete(id);
-      await load();
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const kirim = async (event) => {
     event.preventDefault();
     const teks = isi.trim();
     if (!teks || !idSesi) return;
-    setBusy(true);
     try {
-      if (edit) {
-        await forumDiskusiService.update(edit.id_pesan, teks);
-      } else {
-        await forumDiskusiService.create({
-          id_sesi: idSesi,
-          isi_pesan: teks,
-          ...(balasan ? { id_parent_pesan: balasan.id_pesan } : {}),
-        });
-      }
+      if (edit) await forumDiskusiService.update(edit.id_pesan, teks);
+      else await forumDiskusiService.create({
+        id_sesi: idSesi,
+        isi_pesan: teks,
+        ...(balasan ? { id_parent_pesan: balasan.id_pesan } : {}),
+      });
       setIsi("");
       setBalasan(null);
       setEdit(null);
       await load();
-    } catch (err) {
-      setError(err.response?.data?.message || "Pesan gagal dikirim.");
-    } finally {
-      setBusy(false);
+    } catch {
+      /* biarkan pesan tetap di input */
     }
   };
 
-  const daftar = useMemo(() => messages, [messages]);
+  const hapus = async (id) => {
+    if (!window.confirm("Anda yakin ingin menghapus pesan ini?")) return;
+    await forumDiskusiService.delete(id);
+    setOpsi(null);
+    await load();
+  };
+
+  const own = (item) => String(item.id_pengirim) === String(user?.id_user);
+
+  const waktu = (value) => {
+    if (!value) return "";
+    const menit = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
+    if (menit < 1) return "Baru saja";
+    if (menit < 60) return `${menit} menit yang lalu`;
+    if (menit < 1440) return `${Math.floor(menit / 60)} jam yang lalu`;
+    return `${Math.floor(menit / 1440)} hari yang lalu`;
+  };
 
   return (
-    <div className="space-y-6">
-      <PageIntro
-        title="Forum Diskusi"
-        description="Bertanya dan berdiskusi dengan pengajar serta teman seangkat di setiap pertemuan."
-        action={
-          idSesi && (
-            <Link
-              to="/mahasiswa/forum"
-              className="text-[12px] font-bold text-[#167A61] hover:underline"
-            >
-              Ganti pertemuan
-            </Link>
-          )
-        }
-      />
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        {idSesi && (
+          <Link to="/mahasiswa/forum" aria-label="Kembali" className="text-[#4B5563]">
+            <ChevronLeft size={20} aria-hidden="true" />
+          </Link>
+        )}
+        <h1 className="text-[16px] font-bold text-[#111827]">Diskusi</h1>
+      </div>
 
-      {!idSesi && <ForumPicker onPick={(id) => navigate(`/mahasiswa/forum/${id}`)} />}
+      {!idSesi && <PilihPertemuan />}
 
-      {idSesi && loading && <LoadingState label="Memuat percakapan..." />}
-      {idSesi && !loading && error && (
-        <Card className="p-6">
-          <p className="text-[13px] text-red-600">{error}</p>
-          <button
-            type="button"
-            onClick={load}
-            className="mt-3 text-[12px] font-bold text-[#167A61] hover:underline"
-          >
-            Coba lagi
-          </button>
-        </Card>
+      {idSesi && loading && <Loading label="Memuat data..." />}
+      {idSesi && !loading && messages.length === 0 && (
+        <EmptyPanel title="Belum ada diskusi di forum ini." />
       )}
 
-      {idSesi && !loading && !error && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <Card>
-            <div className="max-h-[520px] space-y-4 overflow-y-auto px-6 py-5">
-              {daftar.length === 0 && (
-                <EmptyState
-                  icon={MessageCircle}
-                  title="Belum ada pesan"
-                  description="Jadi yang pertama membuka diskusi di pertemuan ini."
-                />
-              )}
-              {daftar.map((item) => {
-                const own = String(item.id_pengirim) === String(userId);
-                return (
-                  <div
-                    key={item.id_pesan}
-                    className={`flex ${own ? "justify-end" : "justify-start"}`}
-                  >
-                    <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-3 ${
-                        own
-                          ? "rounded-br-sm bg-[#0E5C46] text-white"
-                          : "rounded-bl-sm bg-[#F1F5F4] text-[#1E293B]"
-                      }`}
-                    >
-                      {item.id_parent_pesan && (
-                        <p
-                          className={`mb-1 border-l-2 pl-2 text-[11px] italic ${
-                            own ? "border-white/50 text-white/70" : "border-[#167A61] text-[#64748B]"
-                          }`}
-                        >
-                          Membalas pesan sebelumnya
-                        </p>
-                      )}
-                      <p className="flex items-center gap-2 text-[11px] font-bold opacity-80">
-                        {item.nama_pengirim}
-                        <span className="font-normal opacity-70">
-                          {formatTanggal(item.created_at, true)}
-                        </span>
-                      </p>
-                      <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed">
-                        {item.isi_pesan}
-                      </p>
-                      {own && (
-                        <div className="mt-2 flex gap-3 text-[11px] font-bold">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setBalasan(item);
-                              setEdit(null);
-                            }}
-                          >
-                            Balas
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEdit(item);
-                              setBalasan(null);
-                              setIsi(item.isi_pesan);
-                            }}
-                            className="inline-flex items-center gap-1"
-                          >
-                            <Pencil size={11} aria-hidden="true" /> Ubah
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => hapus(item.id_pesan)}
-                            disabled={busy}
-                            className="inline-flex items-center gap-1"
-                          >
-                            <Trash2 size={11} aria-hidden="true" /> Hapus
-                          </button>
-                        </div>
-                      )}
-                    </div>
+      {idSesi && !loading && (
+        <div className="space-y-3">
+          {messages.map((item) => (
+            <div
+              key={item.id_pesan}
+              className={`flex items-end gap-2 ${own(item) ? "flex-row-reverse" : ""}`}
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#116E63] text-[16px] font-bold text-white">
+                {(item.nama_pengirim || "Anonim").slice(0, 1)}
+              </span>
+              <div className={`max-w-[75%] ${own(item) ? "text-right" : "text-left"}`}>
+                {item.id_parent_pesan && (
+                  <div className="mb-1 rounded-md border-l-4 border-[#116E63] bg-black/10 px-2 py-1 text-left text-[11px] text-[#4B5563]">
+                    Membalas pesan sebelumnya
                   </div>
-                );
-              })}
+                )}
+                <div
+                  className={`rounded-[10px] px-3 py-2 ${own(item) ? "bg-[#D1FAE5]" : "bg-[#F3F4F6]"}`}
+                >
+                  <p className="text-right text-[10px] text-[#9CA3AF]">
+                    {waktu(item.created_at)}
+                    {item.isi_pesan?.includes("(diedit)") ? " · Diedit" : ""}
+                  </p>
+                  <p className="text-[14px] leading-5 text-[#374151]">{item.isi_pesan}</p>
+                  <button
+                    type="button"
+                    onClick={() => setOpsi(item)}
+                    className="mt-1 text-[12px] font-bold text-[#111827]"
+                  >
+                    Balas
+                  </button>
+                </div>
+              </div>
             </div>
+          ))}
+        </div>
+      )}
 
-            {(balasan || edit) && (
-              <div className="flex items-center justify-between border-t border-gray-100 bg-[#F7FAF9] px-6 py-2.5 text-[12px] text-[#475569]">
-                <span>
-                  {edit ? "Mengubah pesan" : `Membalas ${balasan?.nama_pengirim}`}
-                </span>
+      {idSesi && (balasan || edit) && (
+        <div className="flex items-center justify-between rounded-lg bg-white px-4 py-2 text-[12px] font-bold text-[#116E63] shadow-sm">
+          <span>{edit ? "Edit Pesan" : `Membalas ${balasan?.nama_pengirim || "Anonim"}`}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setBalasan(null);
+              setEdit(null);
+              setIsi("");
+            }}
+            aria-label="Tutup"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {idSesi && (
+        <form onSubmit={kirim} className="flex items-end gap-2">
+          <textarea
+            value={isi}
+            onChange={(event) => setIsi(event.target.value)}
+            placeholder="Ketik pesan..."
+            aria-label="Ketik pesan..."
+            rows={2}
+            className="min-h-[48px] max-h-[100px] flex-1 resize-none rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] outline-none placeholder:text-[#9CA3AF] focus:border-[#116E63]"
+          />
+          <button
+            type="submit"
+            disabled={!isi.trim()}
+            aria-label="Kirim pesan"
+            className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#116E63] text-white disabled:opacity-50"
+          >
+            <Send size={18} aria-hidden="true" />
+          </button>
+        </form>
+      )}
+
+      {opsi && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5" onClick={() => setOpsi(null)}>
+          <div className="w-[250px] overflow-hidden rounded-xl bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => {
+                setBalasan(opsi);
+                setEdit(null);
+                setOpsi(null);
+              }}
+              className="w-full border-b border-[#F3F4F6] px-4 py-3 text-left text-[16px] text-[#374151]"
+            >
+              Balas
+            </button>
+            {own(opsi) && (
+              <>
                 <button
                   type="button"
                   onClick={() => {
+                    setEdit(opsi);
+                    setIsi(opsi.isi_pesan);
                     setBalasan(null);
-                    setEdit(null);
-                    setIsi("");
+                    setOpsi(null);
                   }}
-                  aria-label="Batalkan"
+                  className="w-full border-b border-[#F3F4F6] px-4 py-3 text-left text-[16px] text-[#374151]"
                 >
-                  <X size={15} />
+                  Edit
                 </button>
-              </div>
+                <button
+                  type="button"
+                  onClick={() => hapus(opsi.id_pesan)}
+                  className="w-full px-4 py-3 text-left text-[16px] text-[#EF4444]"
+                >
+                  Hapus
+                </button>
+              </>
             )}
-
-            <form onSubmit={kirim} className="flex items-end gap-3 border-t border-gray-100 p-5">
-              <textarea
-                value={isi}
-                onChange={(event) => setIsi(event.target.value)}
-                rows={2}
-                placeholder="Tulis pesan..."
-                aria-label="Isi pesan"
-                className="flex-1 resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-[13px] outline-none focus:border-[#167A61] focus:ring-2 focus:ring-[#167A61]/20"
-              />
-              <button
-                type="submit"
-                disabled={busy || !isi.trim()}
-                aria-label="Kirim pesan"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0E5C46] text-white transition hover:bg-[#0A4736] disabled:opacity-50"
-              >
-                <Send size={17} aria-hidden="true" />
-              </button>
-            </form>
-          </Card>
-
-          <Card className="h-fit p-6">
-            <h2 className="text-[14px] font-bold text-[#1E293B]">Tentang forum</h2>
-            <p className="mt-2 text-[13px] leading-relaxed text-[#64748B]">
-              Gunakan forum untuk bertanya tentang materi, tugas, atau jadwal
-              pertemuan. Pengajar akan memantau dan membalas pertanyaan kamu.
-            </p>
-            <p className="mt-4 text-[12px] leading-relaxed text-[#94A3B8]">
-              Pesan yang kamu kirim dapat diubah atau dihapus selama masih
-              berada di akunmu sendiri.
-            </p>
-          </Card>
+          </div>
         </div>
       )}
     </div>

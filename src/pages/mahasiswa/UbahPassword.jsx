@@ -1,117 +1,131 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { KeyRound, LockKeyhole } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { profileService } from "../../services/profileService";
-import { Card, PageIntro, PrimaryButton } from "../../components/mahasiswa/PageUI";
+import { Panel, PrimaryButton } from "../../components/mahasiswa/MobileUI";
 
 export default function UbahPassword() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     old_password: "",
     new_password: "",
     new_password_confirmation: "",
   });
-  const [busy, setBusy] = useState(false);
   const [pesan, setPesan] = useState(null);
   const [sukses, setSukses] = useState(false);
+  const [modal, setModal] = useState(false);
 
   const update = (key) => (event) =>
     setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
-  const simpan = async (event) => {
-    event.preventDefault();
+  const simpan = async () => {
+    if (!form.old_password || !form.new_password || !form.new_password_confirmation) {
+      setPesan("Semua kolom password harus diisi.");
+      return;
+    }
     if (form.new_password.length < 8) {
-      setSukses(false);
       setPesan("Password baru minimal 8 karakter.");
       return;
     }
     if (form.new_password !== form.new_password_confirmation) {
-      setSukses(false);
       setPesan("Konfirmasi password baru tidak cocok.");
       return;
     }
-    setBusy(true);
-    setPesan(null);
+    setModal(true);
+  };
+
+  const konfirmasi = async () => {
+    setModal(false);
     try {
       await profileService.changePassword(form);
       setSukses(true);
-      setPesan("Password berhasil diubah.");
-      setForm({
-        old_password: "",
-        new_password: "",
-        new_password_confirmation: "",
-      });
+      setPesan("Password berhasil diubah!");
+      setForm({ old_password: "", new_password: "", new_password_confirmation: "" });
     } catch (err) {
       setSukses(false);
-      const errors = err.response?.data?.errors;
-      setPesan(
-        errors
-          ? Object.values(errors).flat()[0]
-          : err.response?.data?.message || "Password gagal diubah.",
-      );
-    } finally {
-      setBusy(false);
+      setPesan(err.response?.data?.message || "Gagal mengubah password");
     }
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <PageIntro
-        title="Ubah Password"
-        description="Gunakan password yang kuat dan jangan bagikan kepada siapapun."
-        action={
-          <Link
-            to="/mahasiswa/profil"
-            className="text-[12px] font-bold text-[#167A61] hover:underline"
-          >
-            Kembali ke profil
-          </Link>
-        }
-      />
+    <div className="space-y-5">
+      <Panel className="bg-[#F3F4F6]">
+        <p className="text-[14px] font-semibold text-[#4A4A4A]">Keamanan Akun</p>
+        <p className="mt-2 text-[14px] leading-[22px] text-[#4B5563]">
+          Ubah password secara berkala untuk menjaga keamanan akun Anda. Sangat
+          disarankan untuk menggunakan kombinasi huruf dan angka yang unik.
+        </p>
+        <button
+          type="button"
+          onClick={() => setPesan(null)}
+          className="mt-4 rounded-full bg-[#116E63] px-5 py-2.5 text-[14px] font-semibold text-white"
+        >
+          Ubah Password
+        </button>
+      </Panel>
 
-      <Card className="p-6">
-        <div className="flex items-start gap-3 rounded-xl bg-[#EAF2EE] p-4">
-          <LockKeyhole size={18} className="mt-0.5 shrink-0 text-[#0E5C46]" aria-hidden="true" />
-          <p className="text-[13px] leading-relaxed text-[#475569]">
-            Demi keamanan akun, pengelola u Academy tidak akan pernah meminta
-            password kamu lewat email atau pesan singkat.
+      <Panel>
+        {[
+          ["old_password", "Password Lama", "Masukkan password lama"],
+          ["new_password", "Password Baru", "Masukkan password baru"],
+          ["new_password_confirmation", "Konfirmasi Password Baru", "Konfirmasi password baru"],
+        ].map(([key, label, placeholder]) => (
+          <div key={key} className="mb-4 last:mb-0">
+            <label className="text-[14px] font-semibold text-[#374151]" htmlFor={key}>
+              {label}
+            </label>
+            <input
+              id={key}
+              type="password"
+              value={form[key]}
+              onChange={update(key)}
+              placeholder={placeholder}
+              className="mt-2 h-11 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 text-[13px] outline-none placeholder:text-[#9CA3AF] focus:border-[#116E63]"
+            />
+          </div>
+        ))}
+
+        {pesan && (
+          <p className={`mt-3 text-[12px] font-bold ${sukses ? "text-[#116E63]" : "text-red-500"}`}>
+            {pesan}
           </p>
-        </div>
+        )}
 
-        <form onSubmit={simpan} className="mt-6 space-y-4">
-          {[
-            ["old_password", "Password saat ini"],
-            ["new_password", "Password baru"],
-            ["new_password_confirmation", "Ulangi password baru"],
-          ].map(([key, label]) => (
-            <div key={key}>
-              <label className="block text-[12px] font-bold text-[#475569]" htmlFor={key}>
-                {label}
-              </label>
-              <input
-                id={key}
-                type="password"
-                value={form[key]}
-                onChange={update(key)}
-                autoComplete={key === "old_password" ? "current-password" : "new-password"}
-                className="mt-2 w-full rounded-lg border border-gray-200 px-3 py-2.5 text-[13px] outline-none focus:border-[#167A61] focus:ring-2 focus:ring-[#167A61]/20"
-              />
-            </div>
-          ))}
-
-          {pesan && (
-            <p
-              className={`text-[12px] font-bold ${sukses ? "text-[#0E5C46]" : "text-red-600"}`}
-            >
-              {pesan}
-            </p>
-          )}
-
-          <PrimaryButton type="submit" disabled={busy} className="w-full">
-            <KeyRound size={15} aria-hidden="true" />
-            Simpan password baru
+        <div className="mt-5 flex gap-3">
+          <button
+            type="button"
+            onClick={() => navigate("/mahasiswa/profil")}
+            className="flex-1 rounded-lg border border-[#D1D5DB] py-2.5 text-[14px] font-semibold text-[#4B5563]"
+          >
+            Batal
+          </button>
+          <PrimaryButton className="flex-1" onClick={simpan}>
+            Simpan
           </PrimaryButton>
-        </form>
-      </Card>
+        </div>
+      </Panel>
+
+      {modal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
+          <div className="w-full max-w-[340px] rounded-2xl bg-white p-6 text-center shadow-xl">
+            <p className="text-[16px] font-bold text-[#111827]">Konfirmasi</p>
+            <p className="mt-3 text-[13px] text-[#6B7280]">
+              Yakin nggak nih mau ubah password kamu?
+            </p>
+            <div className="mt-5 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setModal(false)}
+                className="flex-1 rounded-lg border border-[#D1D5DB] py-2.5 text-[13px] font-semibold text-[#6B7280]"
+              >
+                Batal
+              </button>
+              <PrimaryButton className="flex-1" onClick={konfirmasi}>
+                Ya
+              </PrimaryButton>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
