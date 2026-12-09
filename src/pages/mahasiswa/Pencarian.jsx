@@ -89,7 +89,7 @@ export default function Pencarian() {
             className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
           >
             <img
-              src={item.image || "/mobile-assets/books.png"}
+              src={item.image || "/mobile-assets/Bookshelf.png"}
               alt=""
               className="h-20 w-20 rounded-lg object-cover"
               onError={(event) => {
