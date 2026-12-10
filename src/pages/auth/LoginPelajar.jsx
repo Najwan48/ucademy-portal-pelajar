@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
-import {
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  UserRound,
-} from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { mahasiswaLoginSchema } from "../../schemas/authSchema";
 import NotificationPopup from "../../components/ui/NotificationPopup";
@@ -48,61 +43,58 @@ export default function LoginPelajar() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#E8ECE6] font-jakarta text-[#1F2D2B]">
-      {/* daun dekoratif */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 400 300"
-        className="pointer-events-none absolute -bottom-10 right-0 h-72 w-96 opacity-[0.12]"
-      >
-        <path d="M40 280C120 240 200 160 280 40C250 140 180 230 40 280Z" fill="#2F5D4E" />
-        <path d="M120 290C200 250 280 180 360 70C320 170 250 250 120 290Z" fill="#2F5D4E" />
-        <path d="M20 200C90 180 150 120 190 30C170 120 110 180 20 200Z" fill="#2F5D4E" />
-      </svg>
-
+    <div className="min-h-screen bg-[#F8FAFC] font-jakarta text-[#111827]">
       <NotificationPopup
         type={errorType}
         message={errorMsg}
         onClose={() => setErrorMsg(null)}
       />
 
-      <div className="relative mx-auto flex min-h-screen max-w-[1040px] flex-col items-center justify-center px-6 py-10">
-        <p className="mb-6 text-[15px] font-bold tracking-tight">Sign up / Log In</p>
+      <div className="mx-auto flex min-h-screen max-w-[1040px] flex-col items-center justify-center px-6 py-10">
+        <p className="mb-6 text-[15px] font-bold tracking-tight text-[#1F2D2B]">
+          Sign up / Log In
+        </p>
 
-        <div className="relative w-full max-w-[920px] rounded-[28px] bg-[#DCE4DA] shadow-[0_22px_55px_rgba(31,54,43,0.18)]">
+        <div className="w-full max-w-[920px] overflow-hidden rounded-[28px] border border-[#E5E7EB] bg-white shadow-[0_2px_12px_rgba(17,110,99,0.08)]">
           <div className="grid min-h-[520px] lg:grid-cols-[1fr_1fr]">
-            {/* Panel ilustrasi */}
-            <section className="relative hidden overflow-hidden rounded-l-[28px] bg-gradient-to-br from-[#B9CDBF] to-[#D4E0D5] lg:block">
-              <div className="absolute -left-16 top-6 h-72 w-72 rotate-[25deg] rounded-[100%_0_100%_0] bg-[#8FAE9C] opacity-70" />
-              <div className="absolute -left-10 bottom-[-40px] h-80 w-80 rotate-[-15deg] rounded-[100%_0_100%_0] bg-[#7FA48F] opacity-60" />
-              <div className="absolute right-[-40px] top-24 h-64 w-64 rotate-[140deg] rounded-[100%_0_100%_0] bg-[#A8C3B2] opacity-80" />
-              <div className="absolute bottom-8 left-8 h-32 w-32 rotate-[70deg] rounded-[100%_0_100%_0] bg-[#93B39F] opacity-70" />
-
-              <p className="absolute left-10 top-10 whitespace-nowrap font-serif text-[32px] font-semibold tracking-wide text-white/90">
-                u-Cademy
-              </p>
+            {/* Panel kiri — warna identik dengan header portal */}
+            <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#116E63] to-[#238A7E] px-10 py-10 text-white lg:block">
+              <img
+                src="/mobile-assets/bg-mosque.svg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-10"
+              />
+              <div className="relative">
+                <p className="whitespace-nowrap text-[30px] font-extrabold tracking-tight text-white">
+                  u-Cademy
+                </p>
+                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">
+                  Portal Pelajar
+                </p>
+              </div>
               <img
                 src="/mobile-assets/login-illustration.svg"
                 alt=""
-                className="absolute left-1/2 top-1/2 w-[70%] max-w-[340px] -translate-x-1/2 -translate-y-1/2 object-contain opacity-95"
+                className="absolute left-1/2 top-1/2 w-[70%] max-w-[340px] -translate-x-1/2 -translate-y-1/2 object-contain"
               />
             </section>
 
             {/* Panel kanan */}
-            <section className="flex items-center justify-center rounded-r-[28px] p-6 lg:p-8">
-              <div className="relative z-10 w-full max-w-[350px] rounded-[22px] bg-white/90 p-6 shadow-[0_18px_40px_rgba(17,50,40,0.18)] backdrop-blur-sm lg:-ml-20">
-                <h1 className="text-center text-[22px] font-extrabold text-[#1F2D2B]">
+            <section className="flex items-center justify-center bg-white p-6 lg:p-8">
+              <div className="relative z-10 w-full max-w-[350px] rounded-[22px] border border-[#E5E7EB] bg-white p-6 shadow-[0_2px_12px_rgba(17,110,99,0.08)] lg:-ml-20">
+                <h1 className="text-center text-[22px] font-extrabold text-[#111827]">
                   Masuk
                 </h1>
                 <p className="mt-1 text-center text-[11px] text-[#6B7280]">
                   Belum punya akun?{" "}
-                  <Link to="/register" className="font-bold text-[#0E5C46] underline">
+                  <Link to="/register" className="font-bold text-[#116E63] underline">
                     Daftar
                   </Link>
                 </p>
 
                 <form onSubmit={formik.handleSubmit} className="mt-5 space-y-3">
-                  <div className="flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white/80 px-4">
+                  <div className="flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 focus-within:border-[#116E63] focus-within:ring-2 focus-within:ring-[#116E63]/15">
                     <UserRound size={15} className="shrink-0 text-[#9CA3AF]" aria-hidden="true" />
                     <input
                       name="identifier"
@@ -111,14 +103,14 @@ export default function LoginPelajar() {
                       onBlur={formik.handleBlur}
                       placeholder="Email E-Portal"
                       disabled={loading}
-                      className="h-10 w-full bg-transparent text-[12px] outline-none placeholder:text-[#BDBDBD]"
+                      className="h-10 w-full bg-transparent text-[12px] text-[#111827] outline-none placeholder:text-[#BDBDBD]"
                     />
                   </div>
                   {formik.touched.identifier && formik.errors.identifier && (
                     <p className="text-[10px] text-red-500">{formik.errors.identifier}</p>
                   )}
 
-                  <div className="flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white/80 px-4">
+                  <div className="flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white px-4 focus-within:border-[#116E63] focus-within:ring-2 focus-within:ring-[#116E63]/15">
                     <LockKeyhole size={15} className="shrink-0 text-[#9CA3AF]" aria-hidden="true" />
                     <input
                       name="password"
@@ -128,7 +120,7 @@ export default function LoginPelajar() {
                       onBlur={formik.handleBlur}
                       placeholder="Password"
                       disabled={loading}
-                      className="h-10 w-full bg-transparent text-[12px] outline-none placeholder:text-[#BDBDBD]"
+                      className="h-10 w-full bg-transparent text-[12px] text-[#111827] outline-none placeholder:text-[#BDBDBD]"
                     />
                     <button
                       type="button"
@@ -143,30 +135,30 @@ export default function LoginPelajar() {
                     <p className="text-[10px] text-red-500">{formik.errors.password}</p>
                   )}
 
-                  <div className="flex items-center justify-between text-[10px]">
-                    <label className="flex items-center gap-1.5 text-[#6B7280]">
+                  <div className="flex items-center justify-between text-[10px] text-[#6B7280]">
+                    <label className="flex items-center gap-1.5">
                       <input
                         type="checkbox"
                         checked={ingat}
                         onChange={(event) => setIngat(event.target.checked)}
-                        className="h-3 w-3 accent-[#0E5C46]"
+                        className="h-3 w-3 accent-[#116E63]"
                       />
                       Remember me
                     </label>
-                    <Link to="/forgot-password" className="italic text-[#6B7280] hover:text-[#0E5C46]">
+                    <Link to="/forgot-password" className="italic hover:text-[#116E63]">
                       Forgot Password?
                     </Link>
                   </div>
 
                   <p className="text-[9px] leading-4 text-[#9CA3AF]">
-                    I agree to <span className="text-[#0E5C46] underline">Terms of Service</span> and{" "}
-                    <span className="text-[#0E5C46] underline">Privacy Policy</span>
+                    I agree to <span className="text-[#116E63] underline">Terms of Service</span> and{" "}
+                    <span className="text-[#116E63] underline">Privacy Policy</span>
                   </p>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="h-10 w-full rounded-full bg-[#173F37] text-[12px] font-semibold text-white transition hover:bg-[#0E5C46] disabled:opacity-60"
+                    className="h-10 w-full rounded-full bg-[#116E63] text-[12px] font-bold text-white transition hover:bg-[#0A4736] disabled:opacity-60"
                   >
                     {loading ? "Memproses..." : "Masuk"}
                   </button>
@@ -182,7 +174,7 @@ export default function LoginPelajar() {
                   <button
                     type="button"
                     onClick={masukGoogle}
-                    className="flex h-9 w-full items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#374151] transition hover:border-[#0E5C46]"
+                    className="flex h-9 w-full items-center justify-center gap-2 rounded-full border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#374151] transition hover:border-[#116E63]"
                   >
                     <GoogleIcon />
                     Masuk dengan Google
@@ -190,7 +182,7 @@ export default function LoginPelajar() {
                   <button
                     type="button"
                     onClick={masukGuest}
-                    className="h-9 w-full rounded-full border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#374151] transition hover:border-[#0E5C46]"
+                    className="h-9 w-full rounded-full border border-[#E5E7EB] bg-white text-[11px] font-semibold text-[#374151] transition hover:border-[#116E63]"
                   >
                     Login as Guest
                   </button>
