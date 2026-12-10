@@ -4,6 +4,7 @@ import { Check, ChevronDown, Copy, X } from "lucide-react";
 import { pesertaEkstraService } from "../../services/pesertaEkstraService";
 import tugasService from "../../services/tugasService";
 import forumDiskusiService from "../../services/forumDiskusiService";
+import { useNotification } from "../../context/NotificationContext";
 import { Chip, Loading, Panel } from "../../components/mahasiswa/MobileUI";
 
 const bulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
@@ -35,7 +36,7 @@ export default function DetailSesi() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [tugasAktif, setTugasAktif] = useState(null);
-  const [pesan, setPesan] = useState(null);
+  const { showError, showSuccess } = useNotification();
 
   useEffect(() => {
     let active = true;
@@ -80,9 +81,9 @@ export default function DetailSesi() {
     try {
       await pesertaEkstraService.hadirSendiri(idSesi);
       setPresensi({ status_kehadiran: "hadir" });
-      setPesan("Anda telah menandai kehadiran");
+      showSuccess("Anda telah menandai kehadiran");
     } catch {
-      setPesan("Gagal menyimpan kehadiran");
+      showError("Gagal menyimpan kehadiran");
     } finally {
       setBusy(false);
     }
@@ -91,16 +92,14 @@ export default function DetailSesi() {
   const unduh = async (item) => {
     try {
       const jumlah = await pesertaEkstraService.downloadMateri(item.id_materi || item.id);
-      if (!jumlah) setPesan("Terjadi kesalahan saat mengunduh materi.");
+      if (!jumlah) showError("Terjadi kesalahan saat mengunduh materi.");
     } catch {
-      setPesan("Terjadi kesalahan saat mengunduh materi.");
+      showError("Terjadi kesalahan saat mengunduh materi.");
     }
   };
 
   return (
     <div className="space-y-5">
-      {pesan && <p className="text-[12px] font-bold text-[#116E63]">{pesan}</p>}
-
       <Panel>
         <div className="flex items-start justify-between gap-3">
           <div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { profileService } from "../../services/profileService";
+import { useNotification } from "../../context/NotificationContext";
 import { Panel, PrimaryButton } from "../../components/mahasiswa/MobileUI";
 
 export default function UbahPassword() {
@@ -10,39 +11,38 @@ export default function UbahPassword() {
     new_password: "",
     new_password_confirmation: "",
   });
-  const [pesan, setPesan] = useState(null);
-  const [sukses, setSukses] = useState(false);
-  const [modal, setModal] = useState(false);
+  const { showError, showSuccess, showWarning, showConfirm } = useNotification();
 
   const update = (key) => (event) =>
     setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
   const simpan = async () => {
     if (!form.old_password || !form.new_password || !form.new_password_confirmation) {
-      setPesan("Semua kolom password harus diisi.");
+      showWarning("Semua kolom password harus diisi.");
       return;
     }
     if (form.new_password.length < 8) {
-      setPesan("Password baru minimal 8 karakter.");
+      showWarning("Password baru minimal 8 karakter.");
       return;
     }
     if (form.new_password !== form.new_password_confirmation) {
-      setPesan("Konfirmasi password baru tidak cocok.");
+      showWarning("Konfirmasi password baru tidak cocok.");
       return;
     }
-    setModal(true);
+    showConfirm(
+      "Yakin nggak nih mau ubah password kamu?",
+      "Konfirmasi",
+      konfirmasi,
+    );
   };
 
   const konfirmasi = async () => {
-    setModal(false);
     try {
       await profileService.changePassword(form);
-      setSukses(true);
-      setPesan("Password berhasil diubah!");
+      showSuccess("Password berhasil diubah!");
       setForm({ old_password: "", new_password: "", new_password_confirmation: "" });
     } catch (err) {
-      setSukses(false);
-      setPesan(err.response?.data?.message || "Gagal mengubah password");
+      showError(err.response?.data?.message || "Gagal mengubah password");
     }
   };
 
@@ -56,7 +56,7 @@ export default function UbahPassword() {
         </p>
         <button
           type="button"
-          onClick={() => setPesan(null)}
+          onClick={() => navigate("/mahasiswa/profil/password")}
           className="mt-4 rounded-full bg-[#116E63] px-5 py-2.5 text-[14px] font-semibold text-white"
         >
           Ubah Password
@@ -84,12 +84,6 @@ export default function UbahPassword() {
           </div>
         ))}
 
-        {pesan && (
-          <p className={`mt-3 text-[12px] font-bold ${sukses ? "text-[#116E63]" : "text-red-500"}`}>
-            {pesan}
-          </p>
-        )}
-
         <div className="mt-5 flex gap-3">
           <button
             type="button"
@@ -103,29 +97,6 @@ export default function UbahPassword() {
           </PrimaryButton>
         </div>
       </Panel>
-
-      {modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
-          <div className="w-full max-w-[340px] rounded-2xl bg-white p-6 text-center shadow-xl">
-            <p className="text-[16px] font-bold text-[#111827]">Konfirmasi</p>
-            <p className="mt-3 text-[13px] text-[#6B7280]">
-              Yakin nggak nih mau ubah password kamu?
-            </p>
-            <div className="mt-5 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setModal(false)}
-                className="flex-1 rounded-lg border border-[#D1D5DB] py-2.5 text-[13px] font-semibold text-[#6B7280]"
-              >
-                Batal
-              </button>
-              <PrimaryButton className="flex-1" onClick={konfirmasi}>
-                Ya
-              </PrimaryButton>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
