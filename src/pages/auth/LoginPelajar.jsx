@@ -43,7 +43,7 @@ export default function LoginPelajar() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] font-jakarta text-[#111827]">
+    <div className="min-h-screen bg-[#E9EFEC] font-jakarta text-[#111827]">
       <NotificationPopup
         type={errorType}
         message={errorMsg}
