@@ -69,7 +69,7 @@ export default function LoginPelajar() {
             </div>
           </div>
 
-          <h2 className="mt-16 max-w-md text-[38px] font-extrabold leading-[1.15]">
+          <h2 className="mt-10 max-w-md text-[32px] font-extrabold leading-[1.15]">
             Belajar short course jadi lebih mudah diakses.
           </h2>
           <p className="mt-4 max-w-md text-[15px] leading-7 text-white/80">
@@ -80,7 +80,7 @@ export default function LoginPelajar() {
           <img
             src="/mobile-assets/login-illustration.svg"
             alt=""
-            className="mt-10 w-full max-w-md object-contain"
+            className="mt-6 w-full max-w-sm object-contain"
           />
         </div>
 
@@ -89,7 +89,7 @@ export default function LoginPelajar() {
         </p>
       </section>
 
-      <section className="flex items-center justify-center px-6 py-12">
+      <section className="flex items-center justify-center px-6 py-6 lg:py-8">
         <div className="w-full max-w-[440px]">
           <div className="mb-8 lg:hidden">
             <p className="text-[20px] font-extrabold text-[#116E63]">u-Cademy</p>
@@ -98,13 +98,13 @@ export default function LoginPelajar() {
             </p>
           </div>
 
-          <h1 className="text-[30px] font-extrabold text-[#111827]">Masuk</h1>
+          <h1 className="text-[26px] font-extrabold text-[#111827]">Masuk</h1>
           <p className="mt-2 text-[14px] leading-6 text-[#6B7280]">
             Masuk dengan akun E-Portal untuk mengakses kursus, materi, tugas, dan
             progres belajar kamu.
           </p>
 
-          <form onSubmit={formik.handleSubmit} className="mt-8 space-y-5">
+          <form onSubmit={formik.handleSubmit} className="mt-6 space-y-4">
             <div>
               <label className="flex items-center gap-2 text-[13px] font-bold text-[#374151]" htmlFor="identifier">
                 <UserRound size={15} className="text-[#116E63]" aria-hidden="true" />
@@ -119,7 +119,7 @@ export default function LoginPelajar() {
                 onBlur={formik.handleBlur}
                 placeholder="Email E-Portal"
                 disabled={loading}
-                className={`mt-2 h-12 w-full rounded-lg border bg-white px-4 text-[14px] outline-none transition placeholder:text-[#BDBDBD] focus:border-[#116E63] focus:ring-2 focus:ring-[#116E63]/15 ${
+                className={`mt-1.5 h-11 w-full rounded-lg border bg-white px-4 text-[14px] outline-none transition placeholder:text-[#BDBDBD] focus:border-[#116E63] focus:ring-2 focus:ring-[#116E63]/15 ${
                   formik.touched.identifier && formik.errors.identifier
                     ? "border-red-400"
                     : "border-[#E0E0E0]"
@@ -135,7 +135,7 @@ export default function LoginPelajar() {
                 <LockKeyhole size={15} className="text-[#116E63]" aria-hidden="true" />
                 Password
               </label>
-              <div className="relative mt-2">
+              <div className="relative mt-1.5">
                 <input
                   id="password"
                   name="password"
@@ -146,7 +146,7 @@ export default function LoginPelajar() {
                   onBlur={formik.handleBlur}
                   placeholder="Masukkan Password"
                   disabled={loading}
-                  className={`h-12 w-full rounded-lg border bg-white px-4 pr-12 text-[14px] outline-none transition placeholder:text-[#BDBDBD] focus:border-[#116E63] focus:ring-2 focus:ring-[#116E63]/15 ${
+                  className={`h-11 w-full rounded-lg border bg-white px-4 pr-12 text-[14px] outline-none transition placeholder:text-[#BDBDBD] focus:border-[#116E63] focus:ring-2 focus:ring-[#116E63]/15 ${
                     formik.touched.password && formik.errors.password
                       ? "border-red-400"
                       : "border-[#E0E0E0]"
@@ -175,23 +175,23 @@ export default function LoginPelajar() {
             <button
               type="submit"
               disabled={loading}
-              className="h-12 w-full rounded-lg bg-[#116E63] text-[15px] font-bold text-white shadow-[0_4px_8px_rgba(17,110,99,0.25)] transition hover:bg-[#0C544B] disabled:opacity-60"
+              className="h-11 w-full rounded-lg bg-[#116E63] text-[15px] font-bold text-white shadow-[0_4px_8px_rgba(17,110,99,0.25)] transition hover:bg-[#0C544B] disabled:opacity-60"
             >
               {loading ? "Memproses..." : "Masuk"}
             </button>
           </form>
 
-          <div className="my-6 flex items-center gap-3 text-[12px] text-[#9CA3AF]">
+          <div className="my-4 flex items-center gap-3 text-[12px] text-[#9CA3AF]">
             <span className="h-px flex-1 bg-[#E5E7EB]" />
             atau
             <span className="h-px flex-1 bg-[#E5E7EB]" />
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             <button
               type="button"
               onClick={masukGoogle}
-              className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-[#E0E0E0] bg-white text-[14px] font-semibold text-[#374151] transition hover:border-[#116E63]"
+              className="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-[#E0E0E0] bg-white text-[14px] font-semibold text-[#374151] transition hover:border-[#116E63]"
             >
               <GoogleIcon />
               Masuk dengan Google
@@ -199,13 +199,13 @@ export default function LoginPelajar() {
             <button
               type="button"
               onClick={masukGuest}
-              className="h-12 w-full rounded-lg border border-[#E0E0E0] bg-white text-[14px] font-semibold text-[#374151] transition hover:border-[#116E63]"
+              className="h-11 w-full rounded-lg border border-[#E0E0E0] bg-white text-[14px] font-semibold text-[#374151] transition hover:border-[#116E63]"
             >
               Login as Guest
             </button>
           </div>
 
-          <p className="mt-8 text-center text-[13px] text-[#6B7280]">
+          <p className="mt-5 text-center text-[13px] text-[#6B7280]">
             Belum punya akun?{" "}
             <Link to="/register" className="font-bold text-[#116E63] hover:underline">
               Daftar
