@@ -12,6 +12,7 @@ import {
 import { useProfile } from "../../hooks/useProfile";
 import { useAuth } from "../../hooks/useAuth";
 import { profileService } from "../../services/profileService";
+import { useNotification } from "../../context/NotificationContext";
 import { Panel, PrimaryButton } from "../../components/mahasiswa/MobileUI";
 
 export default function Profil() {
@@ -21,7 +22,7 @@ export default function Profil() {
   const [edit, setEdit] = useState(null);
   const [form, setForm] = useState({ value: "" });
   const [pesan, setPesan] = useState(null);
-  const [konfirmasi, setKonfirmasi] = useState(null);
+  const { showError, showSuccess, showConfirm } = useNotification();
 
   const avatar = user?.foto_profil
     ? `${import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api"}/storage/foto-profil/${user.foto_profil}`
@@ -37,10 +38,11 @@ export default function Profil() {
     try {
       await profileService.updateProfile({ [field]: form.value });
       await refreshUser();
-      setPesan(field === "nama_lengkap" ? "Nama berhasil diperbarui!" : "Email berhasil diperbarui!");
+      showSuccess(field === "nama_lengkap" ? "Nama berhasil diperbarui!" : "Email berhasil diperbarui!");
+      setPesan(null);
       setEdit(null);
     } catch {
-      setPesan("Gagal memperbarui profil");
+      showError("Gagal memperbarui profil");
       setEdit(null);
     }
   };
@@ -51,9 +53,9 @@ export default function Profil() {
     try {
       await profileService.uploadFoto(file);
       await refreshUser();
-      setPesan("Foto profil berhasil diperbarui!");
+      showSuccess("Foto profil berhasil diperbarui!");
     } catch {
-      setPesan("Gagal mengunggah foto profil");
+      showError("Gagal mengunggah foto profil");
     }
   };
 
@@ -147,7 +149,13 @@ export default function Profil() {
 
             <button
               type="button"
-              onClick={() => setKonfirmasi("keluar")}
+              onClick={() =>
+                showConfirm(
+                  "Yakin nggak nih mau keluar dari akun kamu?",
+                  "Konfirmasi Keluar",
+                  logout,
+                )
+              }
               className="mt-6 w-full rounded-lg border border-[#FCA5A5] bg-[#FEE2E2] py-3 text-[14px] font-semibold text-[#DC2626]"
             >
               Keluar dari Akun
@@ -197,26 +205,6 @@ export default function Profil() {
         </div>
       )}
 
-      {konfirmasi === "keluar" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
-          <div className="w-full max-w-[340px] rounded-2xl bg-white p-6 text-center shadow-xl">
-            <p className="text-[16px] font-bold text-[#111827]">Konfirmasi Keluar</p>
-            <p className="mt-3 text-[13px] text-[#6B7280]">
-              Yakin nggak nih mau keluar dari akun kamu?
-            </p>
-            <div className="mt-5 flex gap-3">
-              <button
-                type="button"
-                onClick={() => setKonfirmasi(null)}
-                className="flex-1 rounded-lg border border-[#E5E7EB] py-2.5 text-[13px] font-semibold text-[#6B7280]"
-              >
-                Batal
-              </button>
-              <PrimaryButton className="flex-1" onClick={logout}>Ya</PrimaryButton>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

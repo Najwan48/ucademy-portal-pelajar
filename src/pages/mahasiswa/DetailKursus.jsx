@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Download, X } from "lucide-react";
+import { Clock3, Download, X } from "lucide-react";
 import { usePesertaKursusDetail } from "../../hooks/usePesertaKursusDetail";
 import { usePesertaMateri } from "../../hooks/usePesertaMateri";
 import tugasService from "../../services/tugasService";
 import pesertaKelasService from "../../services/pesertaKelasService";
 import { pesertaEkstraService } from "../../services/pesertaEkstraService";
+import { useNotification } from "../../context/NotificationContext";
 import { Chip, Loading, Panel } from "../../components/mahasiswa/MobileUI";
 
 const bulan = [
@@ -30,8 +31,9 @@ export default function DetailKursus() {
   const [tab, setTab] = useState("pertemuan");
   const [modalToken, setModalToken] = useState(false);
   const [token, setToken] = useState("");
-  const [pesan, setPesan] = useState(null);
   const [proses, setProses] = useState(false);
+  const { showError, showSuccess, showWarning } = useNotification();
+  const [sesiTerkunci, setSesiTerkunci] = useState(null);
 
   useEffect(() => {
     if (!sudahTerdaftar) return;
@@ -46,17 +48,17 @@ export default function DetailKursus() {
 
   const gabung = async () => {
     if (!token.trim()) {
-      setPesan("Silakan masukkan token terlebih dahulu.");
+      showWarning("Silakan masukkan token terlebih dahulu.");
       return;
     }
     setProses(true);
-    setPesan(null);
     try {
       await pesertaKelasService.enroll(idJadwal, token.trim());
       setModalToken(false);
-      navigate(0);
+      showSuccess("Anda berhasil bergabung ke kelas ini.");
+      setTimeout(() => navigate(0), 800);
     } catch (err) {
-      setPesan(err.response?.data?.message || "Token tidak valid atau sudah terdaftar.");
+      showError(err.response?.data?.message || "Token tidak valid atau sudah terdaftar.");
     } finally {
       setProses(false);
     }
@@ -141,26 +143,51 @@ export default function DetailKursus() {
                     Belum ada sesi pertemuan yang dibuat.
                   </p>
                 )}
-                {sesi.map((item, index) => (
-                  <Link
-                    key={item.id_sesi}
-                    to={`/mahasiswa/sesi/${item.id_sesi}`}
-                    className="block rounded-xl bg-gradient-to-br from-white to-[#E2EBE8] p-4"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[14px] font-semibold text-[#111827]">
-                        {item.judul_sesi || `Pertemuan ${index + 1}`}
+                {sesi.map((item, index) => {
+                  const terkunci =
+                    !item.jadwal_perkuliahan?.akses_bebas &&
+                    new Date(item.tanggal_pelaksanaan) > new Date();
+                  const isi = (
+                    <>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[14px] font-semibold text-[#111827]">
+                          {item.judul_sesi || `Pertemuan ${index + 1}`}
+                        </p>
+                        <Chip tone={item.metode_pertemuan === "synchronous" ? "primary" : "muted"}>
+                          {item.metode_pertemuan === "synchronous" ? "Synchronous" : "Asynchronous"}
+                        </Chip>
+                      </div>
+                      <p className="mt-1 text-[12px] text-[#6B7280]">{item.materi || "-"}</p>
+                      <p className="mt-2 text-[12px] text-[#9CA3AF]">
+                        {tanggalPanjang(item.tanggal_pelaksanaan, item.jam_mulai, item.jam_berakhir)}
                       </p>
-                      <Chip tone={item.metode_pertemuan === "synchronous" ? "primary" : "muted"}>
-                        {item.metode_pertemuan === "synchronous" ? "Synchronous" : "Asynchronous"}
-                      </Chip>
-                    </div>
-                    <p className="mt-1 text-[12px] text-[#6B7280]">{item.materi || "-"}</p>
-                    <p className="mt-2 text-[12px] text-[#9CA3AF]">
-                      {tanggalPanjang(item.tanggal_pelaksanaan, item.jam_mulai, item.jam_berakhir)}
-                    </p>
-                  </Link>
-                ))}
+                      {terkunci && (
+                        <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#D97706]">
+                          <Clock3 size={13} aria-hidden="true" />
+                          {`Dijadwalkan: ${tanggalPanjang(item.tanggal_pelaksanaan, item.jam_mulai, item.jam_berakhir)}`}
+                        </p>
+                      )}
+                    </>
+                  );
+                  return terkunci ? (
+                    <button
+                      key={item.id_sesi}
+                      type="button"
+                      onClick={() => setSesiTerkunci(item)}
+                      className="block w-full rounded-xl bg-gradient-to-br from-white to-[#E2EBE8] p-4 text-left"
+                    >
+                      {isi}
+                    </button>
+                  ) : (
+                    <Link
+                      key={item.id_sesi}
+                      to={`/mahasiswa/sesi/${item.id_sesi}`}
+                      className="block rounded-xl bg-gradient-to-br from-white to-[#E2EBE8] p-4"
+                    >
+                      {isi}
+                    </Link>
+                  );
+                })}
               </div>
             )}
 
@@ -254,6 +281,29 @@ export default function DetailKursus() {
         )}
       </div>
 
+      {sesiTerkunci && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5 backdrop-blur-sm">
+          <div className="w-full max-w-sm overflow-hidden rounded-2xl bg-white text-center shadow-xl">
+            <div className="flex flex-col items-center px-6 pt-8">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FEF3C7] text-[#D97706]">
+                <Clock3 size={30} aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 text-[16px] font-bold text-[#111827]">Akses Terkunci</h2>
+              <p className="mt-2 text-[13px] leading-5 text-[#6B7280]">
+                Sesi pertemuan ini belum bisa diakses karena belum sesuai tanggalnya.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSesiTerkunci(null)}
+              className="mt-6 w-full border-t border-[#F3F4F6] py-3.5 text-[14px] font-semibold text-[#2563EB]"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      )}
+
       {modalToken && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
           <div className="relative w-full max-w-[340px] rounded-2xl bg-white p-5 shadow-xl">
@@ -275,7 +325,6 @@ export default function DetailKursus() {
               autoCapitalize="characters"
               className="mt-4 h-11 w-full rounded-lg border border-[#E5E7EB] px-3 text-[13px] uppercase outline-none placeholder:text-[#9CA3AF] focus:border-[#116E63]"
             />
-            {pesan && <p className="mt-2 text-[12px] text-red-500">{pesan}</p>}
             <button
               type="button"
               onClick={gabung}

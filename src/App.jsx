@@ -5,6 +5,7 @@ import {
   Navigate,
 } from "react-router-dom";
 import ProtectedRoute from "./components/routes/ProtectedRoute";
+import { NotificationProvider } from "./context/NotificationContext";
 import AuthLayout from "./layouts/auth/AuthLayout";
 import DashboardShell from "./layouts/mahasiswa/DashboardShell";
 import LoginPelajar from "./pages/auth/LoginPelajar";
@@ -35,6 +36,7 @@ import TentangKami from "./pages/mahasiswa/TentangKami";
 
 function App() {
   return (
+    <NotificationProvider>
     <Router>
       <Routes>
         <Route path="/" element={<Navigate to="/login-pelajar" replace />} />
@@ -82,6 +84,7 @@ function App() {
         <Route path="*" element={<Navigate to="/login-pelajar" replace />} />
       </Routes>
     </Router>
+    </NotificationProvider>
   );
 }
 

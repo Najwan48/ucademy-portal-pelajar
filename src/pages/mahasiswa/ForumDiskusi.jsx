@@ -5,6 +5,7 @@ import forumDiskusiService from "../../services/forumDiskusiService";
 import { pesertaKursusDetailService } from "../../services/pesertaKursusDetailService";
 import { usePesertaKursus } from "../../hooks/usePesertaKursus";
 import { useProfile } from "../../hooks/useProfile";
+import { useNotification } from "../../context/NotificationContext";
 import { EmptyPanel, Loading, Panel } from "../../components/mahasiswa/MobileUI";
 
 function PilihPertemuan() {
@@ -68,6 +69,7 @@ function PilihPertemuan() {
 export default function ForumDiskusi() {
   const { idSesi } = useParams();
   const { user } = useProfile();
+  const { showConfirm, showError } = useNotification();
   const [messages, setMessages] = useState([]);
   const [isi, setIsi] = useState("");
   const [balasan, setBalasan] = useState(null);
@@ -113,10 +115,15 @@ export default function ForumDiskusi() {
   };
 
   const hapus = async (id) => {
-    if (!window.confirm("Anda yakin ingin menghapus pesan ini?")) return;
-    await forumDiskusiService.delete(id);
-    setOpsi(null);
-    await load();
+    showConfirm("Anda yakin ingin menghapus pesan ini?", "Hapus Pesan", async () => {
+      try {
+        await forumDiskusiService.delete(id);
+        setOpsi(null);
+        await load();
+      } catch {
+        showError("Gagal menghapus pesan.");
+      }
+    });
   };
 
   const own = (item) => String(item.id_pengirim) === String(user?.id_user);

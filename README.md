@@ -15,6 +15,7 @@ dan teks mengikuti aplikasi mobile (`lms-mobile`), disesuaikan untuk browser.
 - Tugas & Kuis, Forum Diskusi, Evaluasi Pengajar
 - Lihat Nilai, Progres Belajar, Sertifikat & Verifikasi
 - Notifikasi, Profil, Ubah Password, Bantuan, Tentang Kami
+- Sesi terkunci sesuai jadwal + popup notifikasi global (Sukses/Gagal/Peringatan/Konfirmasi)
 
 ## Teknologi
 
