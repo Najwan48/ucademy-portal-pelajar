@@ -41,8 +41,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/login-pelajar" replace />} />
 
+        <Route path="/login-pelajar" element={<LoginPelajar />} />
+
         <Route element={<AuthLayout />}>
-          <Route path="/login-pelajar" element={<LoginPelajar />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
