@@ -25,7 +25,7 @@ import GuestLocked from "../../components/mahasiswa/GuestLocked";
 
 const menu = [
   { label: "Beranda", path: "/mahasiswa/dashboard", icon: Home },
-  { label: "Kursus", path: "/mahasiswa/kursus", icon: BookOpen },
+  { label: "Matakuliah", path: "/mahasiswa/kursus", icon: BookOpen },
   { label: "Materi", path: "/mahasiswa/materi", icon: ClipboardList },
   { label: "Jadwal", path: "/mahasiswa/jadwal", icon: CalendarDays },
   { label: "Tugas & Kuis", path: "/mahasiswa/tugas", icon: ClipboardList },
