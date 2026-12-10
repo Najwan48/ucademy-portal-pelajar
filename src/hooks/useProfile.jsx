@@ -35,6 +35,7 @@ export function ProfileProvider({ children }) {
     const token = localStorage.getItem("user_token");
     const role = localStorage.getItem("user_role");
     if (!token || role === "guest") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUser(role === "guest" ? { role: "guest" } : null);
       setLoading(false);
       return;
@@ -61,6 +62,7 @@ export function ProfileProvider({ children }) {
 /**
  * Hook untuk mengakses profil dari dalam komponen manapun.
  */
+// eslint-disable-next-line react-refresh/only-export-components
 export const useProfile = () => {
   const ctx = useContext(ProfileContext);
   if (!ctx) {

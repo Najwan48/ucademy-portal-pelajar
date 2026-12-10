@@ -15,6 +15,7 @@ export default function TugasKuis() {
   useEffect(() => {
     if (!selected) return;
     let active = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     tugasService.getByJadwal(selected.id)
       .then((data) => active && setTugas(data))

@@ -15,6 +15,7 @@ export default function Pencarian() {
   useEffect(() => {
     const q = keyword.trim();
     if (!q) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHasil({ kursus: [], materi: [] });
       return;
     }

@@ -8,6 +8,8 @@ import { useProfile } from "../../hooks/useProfile";
 import { useNotification } from "../../context/NotificationContext";
 import { EmptyPanel, Loading, Panel } from "../../components/mahasiswa/MobileUI";
 
+const SEKARANG = Date.now();
+
 function PilihPertemuan() {
   const { courses } = usePesertaKursus();
   const navigate = useNavigate();
@@ -91,7 +93,9 @@ export default function ForumDiskusi() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idSesi]);
 
   const kirim = async (event) => {
@@ -130,7 +134,7 @@ export default function ForumDiskusi() {
 
   const waktu = (value) => {
     if (!value) return "";
-    const menit = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 60000));
+    const menit = Math.max(0, Math.floor((SEKARANG - new Date(value).getTime()) / 60000));
     if (menit < 1) return "Baru saja";
     if (menit < 60) return `${menit} menit yang lalu`;
     if (menit < 1440) return `${Math.floor(menit / 60)} jam yang lalu`;

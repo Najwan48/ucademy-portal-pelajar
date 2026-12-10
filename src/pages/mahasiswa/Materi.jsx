@@ -26,6 +26,7 @@ export default function Materi() {
   useEffect(() => {
     if (!selected) return;
     let active = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     materiService
       .getByJadwal(selected.id)

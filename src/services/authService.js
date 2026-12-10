@@ -58,16 +58,17 @@ export const authService = {
         if (error.response.status === 422) {
           if (resData.errors) {
             const allErrors = Object.values(resData.errors).flat().join(" ");
-            throw new Error(allErrors);
+            throw new Error(allErrors, { cause: error });
           }
-          throw new Error(resData.message || "Data tidak valid");
+          throw new Error(resData.message || "Data tidak valid", { cause: error });
         }
 
-        throw new Error(resData.message || "Terjadi kesalahan pada server");
+        throw new Error(resData.message || "Terjadi kesalahan pada server", { cause: error });
       }
       if (error.code === "ERR_NETWORK") {
         throw new Error(
           "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.",
+          { cause: error },
         );
       }
       throw error;
@@ -129,7 +130,7 @@ export const authService = {
     } catch (error) {
       localStorage.removeItem("user_token");
       localStorage.removeItem("user_role");
-      throw new Error(error.response?.data?.message || "Profil Google tidak dapat dimuat.");
+      throw new Error(error.response?.data?.message || "Profil Google tidak dapat dimuat.", { cause: error });
     }
   },
 

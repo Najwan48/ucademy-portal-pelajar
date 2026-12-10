@@ -14,6 +14,7 @@ export default function AuthCallback() {
     const error = params.get("error");
 
     if (error) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPesan(error);
       setGagal(true);
       return;

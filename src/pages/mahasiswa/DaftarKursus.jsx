@@ -114,7 +114,7 @@ export default function DaftarKursus() {
     const semua = [...(courses.diambil || []), ...(courses.tersedia || [])];
     const unik = (key) => [...new Set(semua.map((item) => item[key]).filter(Boolean))];
     return { hari: unik("hari"), dosen: unik("dosen"), type: unik("type") };
-  }, [courses, guest, publik]);
+  }, [courses]);
 
   const daftar = useMemo(() => {
     const sumber = guest
