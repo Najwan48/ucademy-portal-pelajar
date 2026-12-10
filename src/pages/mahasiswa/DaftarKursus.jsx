@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { LockKeyhole, Search, SlidersHorizontal } from "lucide-react";
 import { usePesertaKursus } from "../../hooks/usePesertaKursus";
+import { pesertaEkstraService } from "../../services/pesertaEkstraService";
 import { Loading } from "../../components/mahasiswa/MobileUI";
 
 const fallbackGambar =
@@ -81,20 +82,44 @@ function FilterSheet({ options, selected, setSelected, onClose, jumlah }) {
 }
 
 export default function DaftarKursus() {
-  const { courses, loading } = usePesertaKursus();
-  const [tab, setTab] = useState("diambil");
+  const guest = localStorage.getItem("user_role") === "guest";
+  const { courses, loading: loadingKursus } = usePesertaKursus(!guest);
+  const [publik, setPublik] = useState([]);
+  const [loadingPublik, setLoadingPublik] = useState(guest);
+  const [popup, setPopup] = useState(false);
+  const [tab, setTab] = useState(guest ? "tersedia" : "diambil");
   const [keyword, setKeyword] = useState("");
   const [filter, setFilter] = useState(false);
   const [selected, setSelected] = useState({ hari: [], dosen: [], type: [] });
+  const loading = guest ? loadingPublik : loadingKursus;
+
+  useEffect(() => {
+    if (!guest) return;
+    let active = true;
+    pesertaEkstraService.getPublicKursus()
+      .then((data) => active && setPublik(data.map((item) => ({
+        id: item.id,
+        title: item.title || "Judul Tidak Tersedia",
+        dosen: item.dosen || item.lecturer || "Pengajar Tidak Tersedia",
+        type: item.kelas || item.type || "Tipe Tidak Tersedia",
+        time: item.time || "Waktu Tidak Tersedia",
+        image: item.image,
+      }))))
+      .catch(() => active && setPublik([]))
+      .finally(() => active && setLoadingPublik(false));
+    return () => { active = false; };
+  }, [guest]);
 
   const opsi = useMemo(() => {
     const semua = [...(courses.diambil || []), ...(courses.tersedia || [])];
     const unik = (key) => [...new Set(semua.map((item) => item[key]).filter(Boolean))];
     return { hari: unik("hari"), dosen: unik("dosen"), type: unik("type") };
-  }, [courses]);
+  }, [courses, guest, publik]);
 
   const daftar = useMemo(() => {
-    const sumber = tab === "diambil" ? courses.diambil || [] : courses.tersedia || [];
+    const sumber = guest
+      ? publik
+      : tab === "diambil" ? courses.diambil || [] : courses.tersedia || [];
     const q = keyword.trim().toLowerCase();
     return sumber.filter((item) => {
       const cocok = `${item.title} ${item.dosen || ""}`.toLowerCase().includes(q);
@@ -103,7 +128,7 @@ export default function DaftarKursus() {
       const typeOk = !selected.type.length || selected.type.includes(item.type);
       return cocok && hariOk && dosenOk && typeOk;
     });
-  }, [courses, tab, keyword, selected]);
+  }, [courses, guest, publik, tab, keyword, selected]);
 
   const jumlahFilter = Object.values(selected).reduce((sum, list) => sum + list.length, 0);
 
@@ -140,10 +165,10 @@ export default function DaftarKursus() {
       </div>
 
       <div className="flex rounded-[10px] bg-[#E5E7EB] p-1">
-        {[
-          ["diambil", "Diambil"],
-          ["tersedia", "Tersedia"],
-        ].map(([key, label]) => (
+        {(guest
+          ? [["tersedia", "Tersedia"]]
+          : [["diambil", "Diambil"], ["tersedia", "Tersedia"]]
+        ).map(([key, label]) => (
           <button
             key={key}
             type="button"
@@ -179,8 +204,17 @@ export default function DaftarKursus() {
           <Link
             key={item.id}
             to={`/mahasiswa/kursus/${item.id}`}
-            className="flex gap-4 rounded-2xl bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
+            onClick={(event) => {
+              if (guest) {
+                event.preventDefault();
+                setPopup(true);
+              }
+            }}
+            className="relative flex gap-4 rounded-2xl bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
           >
+            {guest && (
+              <LockKeyhole size={15} className="absolute right-3 top-3 text-[#9CA3AF]" aria-hidden="true" />
+            )}
             <img
               src={item.image || fallbackGambar}
               alt=""
@@ -217,6 +251,18 @@ export default function DaftarKursus() {
           onClose={() => setFilter(false)}
           jumlah={daftar.length}
         />
+      )}
+
+      {popup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
+          <div className="relative w-full max-w-sm rounded-2xl bg-white px-6 pb-6 pt-9 text-center shadow-xl">
+            <button type="button" onClick={() => setPopup(false)} aria-label="Tutup" className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#116E63] text-xl leading-none text-white">×</button>
+            <p className="whitespace-pre-line text-[15px] font-bold text-[#111827]">
+              {"Silahkan daftar untuk\nmengakses fitur"}
+            </p>
+            <Link to="/register" className="mt-5 inline-block rounded-lg bg-[#116E63] px-6 py-2.5 text-[14px] font-bold text-white">Daftar</Link>
+          </div>
+        </div>
       )}
     </div>
   );

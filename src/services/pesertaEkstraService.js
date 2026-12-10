@@ -6,6 +6,17 @@ import api from "../config/api";
  * jadi semua normalisasi dilakukan di sini.
  */
 export const pesertaEkstraService = {
+  /** Kursus yang boleh dilihat tanpa login (mode guest). */
+  getPublicKursus: async () => {
+    const res = await api.get("/public/mata-kuliah");
+    const payload = res.data.data ?? res.data;
+    return Array.isArray(payload?.tersedia)
+      ? payload.tersedia
+      : Array.isArray(payload)
+        ? payload
+        : [];
+  },
+
   getJadwalKelas: async () => {
     const res = await api.get("/mahasiswa/jadwal-kelas");
     const payload = res.data.data ?? res.data;

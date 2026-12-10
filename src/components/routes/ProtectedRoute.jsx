@@ -4,6 +4,9 @@ export default function ProtectedRoute({ children, allowedRole }) {
   const token = localStorage.getItem("user_token");
   const userRole = localStorage.getItem("user_role");
 
+  // Mode guest: boleh masuk area Pelajar, tetapi halaman dibatasi oleh shell.
+  if (userRole === "guest") return children;
+
   if (!token) {
     const loginPath =
       allowedRole === "admin"
@@ -11,7 +14,6 @@ export default function ProtectedRoute({ children, allowedRole }) {
         : allowedRole === "mahasiswa"
           ? "/login-pelajar"
           : "/login";
-
     return <Navigate to={loginPath} replace />;
   }
 
@@ -21,4 +23,3 @@ export default function ProtectedRoute({ children, allowedRole }) {
 
   return children;
 }
-

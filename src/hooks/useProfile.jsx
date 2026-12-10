@@ -32,6 +32,13 @@ export function ProfileProvider({ children }) {
   };
 
   useEffect(() => {
+    const token = localStorage.getItem("user_token");
+    const role = localStorage.getItem("user_role");
+    if (!token || role === "guest") {
+      setUser(role === "guest" ? { role: "guest" } : null);
+      setLoading(false);
+      return;
+    }
     fetchUser();
   }, []);
 

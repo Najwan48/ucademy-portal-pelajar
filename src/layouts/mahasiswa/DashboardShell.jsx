@@ -12,6 +12,7 @@ import {
   Home,
   Info,
   KeyRound,
+  LockKeyhole,
   MessageCircle,
   QrCode,
   Search,
@@ -20,28 +21,29 @@ import {
 } from "lucide-react";
 import { ProfileProvider, useProfile } from "../../hooks/useProfile";
 import { pesertaEkstraService } from "../../services/pesertaEkstraService";
+import GuestLocked from "../../components/mahasiswa/GuestLocked";
 
 const menu = [
   { label: "Beranda", path: "/mahasiswa/dashboard", icon: Home },
   { label: "Kursus", path: "/mahasiswa/kursus", icon: BookOpen },
-  { label: "Materi Kursus", path: "/mahasiswa/materi", icon: ClipboardList },
-  { label: "Jadwal Kelas", path: "/mahasiswa/jadwal", icon: CalendarDays },
+  { label: "Materi", path: "/mahasiswa/materi", icon: ClipboardList },
+  { label: "Jadwal", path: "/mahasiswa/jadwal", icon: CalendarDays },
   { label: "Tugas & Kuis", path: "/mahasiswa/tugas", icon: ClipboardList },
   { label: "Forum Diskusi", path: "/mahasiswa/forum", icon: MessageCircle },
-  { label: "Progress Belajar", path: "/mahasiswa/progres", icon: TrendingUp },
-  { label: "Lihat Nilai", path: "/mahasiswa/nilai", icon: GraduationCap },
+  { label: "Progress belajar", path: "/mahasiswa/progres", icon: TrendingUp },
+  { label: "Lihat nilai", path: "/mahasiswa/nilai", icon: GraduationCap },
   { label: "Evaluasi", path: "/mahasiswa/evaluasi", icon: CircleHelp },
   { label: "Sertifikat", path: "/mahasiswa/sertifikat", icon: Award },
-  { label: "Verifikasi Sertifikat", path: "/mahasiswa/sertifikat/verifikasi", icon: QrCode },
+  { label: "Verifikasi", path: "/mahasiswa/sertifikat/verifikasi", icon: QrCode },
   { label: "Notifikasi", path: "/mahasiswa/notifikasi", icon: Bell },
   { label: "Pencarian", path: "/mahasiswa/cari", icon: Search },
 ];
 
 const pengaturan = [
-  { label: "Profil Saya", path: "/mahasiswa/profil", icon: UserRound },
-  { label: "Ubah Password", path: "/mahasiswa/profil/password", icon: KeyRound },
-  { label: "Bantuan (FAQ)", path: "/mahasiswa/bantuan", icon: CircleHelp },
-  { label: "Tentang Kami", path: "/mahasiswa/tentang", icon: Info },
+  { label: "Profil", path: "/mahasiswa/profil", icon: UserRound },
+  { label: "Password", path: "/mahasiswa/profil/password", icon: KeyRound },
+  { label: "Bantuan", path: "/mahasiswa/bantuan", icon: CircleHelp },
+  { label: "Tentang kami", path: "/mahasiswa/tentang", icon: Info },
 ];
 
 const judul = [
@@ -69,8 +71,14 @@ function Shell() {
   const navigate = useNavigate();
   const { user } = useProfile();
   const [belumDibaca, setBelumDibaca] = useState(0);
+  const guest = localStorage.getItem("user_role") === "guest";
+  const guestBoleh = (path) =>
+    path.startsWith("/mahasiswa/dashboard") ||
+    path.startsWith("/mahasiswa/kursus") ||
+    path.startsWith("/mahasiswa/sertifikat/verifikasi");
 
   useEffect(() => {
+    if (guest) return undefined;
     let active = true;
     pesertaEkstraService
       .getNotifikasi()
@@ -79,7 +87,7 @@ function Shell() {
     return () => {
       active = false;
     };
-  }, [location.pathname]);
+  }, [location.pathname, guest]);
 
   const avatar = user?.foto_profil
     ? `${import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api"}/storage/foto-profil/${user.foto_profil}`
@@ -130,6 +138,9 @@ function Shell() {
               >
                 <Icon size={17} className="shrink-0" aria-hidden="true" />
                 {label}
+                {guest && !guestBoleh(path) && (
+                  <LockKeyhole size={13} className="ml-auto opacity-60" aria-hidden="true" />
+                )}
               </button>
             );
           })}
@@ -153,6 +164,9 @@ function Shell() {
               >
                 <Icon size={17} className="shrink-0" aria-hidden="true" />
                 {label}
+                {guest && !guestBoleh(path) && (
+                  <LockKeyhole size={13} className="ml-auto opacity-60" aria-hidden="true" />
+                )}
               </button>
             );
           })}
@@ -174,12 +188,20 @@ function Shell() {
             )}
             <div>
               <p className="text-[12px] text-[#6B7280]">
-                Selamat datang, {user?.nama_lengkap || "Pelajar"}
+                {guest ? "Halo sobat" : `Selamat datang, ${user?.nama_lengkap || "Pelajar"}`}
               </p>
               <h1 className="text-[22px] font-extrabold text-[#111827]">{title}</h1>
             </div>
           </div>
 
+          {guest ? (
+            <Link
+              to="/register"
+              className="rounded-full bg-[#F5A623] px-5 py-2.5 text-[12px] font-bold text-white"
+            >
+              Daftar / Masuk
+            </Link>
+          ) : (
           <div className="flex items-center gap-3">
             <Link
               to="/mahasiswa/cari"
@@ -216,10 +238,11 @@ function Shell() {
               </span>
             </Link>
           </div>
+          )}
         </header>
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-8 py-8">
-          <Outlet />
+          {guest && !guestBoleh(location.pathname) ? <GuestLocked /> : <Outlet />}
         </main>
       </div>
     </div>

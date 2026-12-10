@@ -66,7 +66,7 @@ export const useAuth = () => {
 
     if (currentRole === "admin") {
       navigate("/login-admin");
-    } else if (currentRole === "mahasiswa") {
+    } else if (currentRole === "mahasiswa" || currentRole === "guest") {
       navigate("/login-pelajar");
     } else {
       navigate("/login");
