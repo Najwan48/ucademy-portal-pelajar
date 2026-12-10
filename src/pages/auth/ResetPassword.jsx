@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
-import { Lock, ArrowLeft, Loader2 } from "lucide-react";
+import { Lock, Loader2 } from "lucide-react";
 import { authService } from "../../services/authService";
 import Input from "../../components/ui/Input";
 
@@ -21,6 +21,7 @@ export default function ResetPassword() {
 
   useEffect(() => {
     if (!token) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus("error");
       setMessage("Token reset kata sandi tidak valid atau tidak ditemukan.");
     }

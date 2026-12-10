@@ -18,7 +18,7 @@ const mapMateri = (item) => ({
           try {
             const parsed = JSON.parse(item.file_materi);
             return Array.isArray(parsed) ? parsed : [item.file_materi];
-          } catch (e) {
+          } catch {
             return [item.file_materi];
           }
         }

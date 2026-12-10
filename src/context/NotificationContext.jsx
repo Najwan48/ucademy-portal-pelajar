@@ -47,6 +47,7 @@ export function NotificationProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useNotification = () => {
   const ctx = useContext(NotificationContext);
   if (!ctx) throw new Error("useNotification harus dipakai di dalam NotificationProvider");
