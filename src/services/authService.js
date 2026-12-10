@@ -117,6 +117,22 @@ export const authService = {
     }
   },
 
+  /** Simpan token hasil OAuth Google, lalu ambil profil untuk menentukan role. */
+  googleLogin: async (token) => {
+    localStorage.setItem("user_token", token);
+    try {
+      const response = await api.get("/user");
+      const user = response.data.data || response.data;
+      const role = (user.role || "mahasiswa").toLowerCase();
+      localStorage.setItem("user_role", role);
+      return { ...user, role };
+    } catch (error) {
+      localStorage.removeItem("user_token");
+      localStorage.removeItem("user_role");
+      throw new Error(error.response?.data?.message || "Profil Google tidak dapat dimuat.");
+    }
+  },
+
   getCurrentUser: async () => {
     try {
       const token = localStorage.getItem("user_token");

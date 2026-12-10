@@ -5,7 +5,9 @@ dan teks mengikuti aplikasi mobile (`lms-mobile`), disesuaikan untuk browser.
 
 ## Fitur
 
-- Login Pelajar, registrasi, lupa password, reset password
+- Login Pelajar (desain web), login Google via OAuth, dan mode Guest
+- Guest hanya dapat melihat daftar kursus & verifikasi sertifikat; fitur lain terkunci
+- Registrasi, lupa password, reset password
 - Beranda: pencarian, kartu progres, menu 8 fitur, jadwal hari ini, materi terbaru
 - Short Course: daftar Diambil/Tersedia, pencarian, filter, enroll dengan token
 - Detail Kursus: pertemuan, tugas & kuis, materi dibagikan
@@ -35,6 +37,11 @@ npm run dev
 Buka **http://localhost:5173/login-pelajar**
 
 Build produksi: `npm run build` → folder `dist/`.
+
+> Login Google memakai OAuth asli via `/api/auth/google/redirect`. Kredensial
+> `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` harus
+> disetel di backend `.env` oleh pengelola kampus. Tanpa itu, tombol Google
+> kembali dengan pesan error lewat `/auth/callback`.
 
 ## Akun demo
 

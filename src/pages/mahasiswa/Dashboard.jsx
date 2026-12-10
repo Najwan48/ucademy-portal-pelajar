@@ -6,11 +6,13 @@ import {
   CalendarDays,
   ClipboardList,
   GraduationCap,
+  LockKeyhole,
   QrCode,
   Search,
   TrendingUp,
 } from "lucide-react";
 import { usePesertaDashboard } from "../../hooks/usePesertaDashboard";
+import { pesertaEkstraService } from "../../services/pesertaEkstraService";
 import { Panel, SectionTitle, Chip } from "../../components/mahasiswa/MobileUI";
 
 const saran = [
@@ -49,9 +51,12 @@ function CardSesi({ item }) {
 
 export default function MahasiswaDashboard() {
   const navigate = useNavigate();
-  const { dashboard } = usePesertaDashboard();
+  const guest = localStorage.getItem("user_role") === "guest";
+  const { dashboard } = usePesertaDashboard(!guest);
   const [keyword, setKeyword] = useState("");
   const [adzan, setAdzan] = useState({ name: "Memuat...", time: "--:--" });
+  const [publik, setPublik] = useState([]);
+  const [popup, setPopup] = useState(false);
 
   useEffect(() => {
     const hari = new Date();
@@ -76,13 +81,151 @@ export default function MahasiswaDashboard() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!guest) return;
+    let active = true;
+    pesertaEkstraService.getPublicKursus()
+      .then((data) => active && setPublik(data))
+      .catch(() => active && setPublik([]));
+    return () => {
+      active = false;
+    };
+  }, [guest]);
+
   const cari = (event) => {
     event.preventDefault();
-    navigate(`/mahasiswa/cari?q=${encodeURIComponent(keyword)}`);
+    navigate(guest ? "/mahasiswa/kursus" : `/mahasiswa/cari?q=${encodeURIComponent(keyword)}`);
   };
 
   const jadwal = dashboard.jadwal_hari_ini || [];
   const materi = dashboard.materi_terbaru || [];
+
+  if (guest) {
+    const tanggal = new Date().toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+    return (
+      <div className="space-y-6">
+        <section className="rounded-[20px] bg-white p-5 shadow-[0_2px_12px_rgba(17,110,99,0.08)]">
+          <h2 className="mb-4 text-center text-[16px] font-bold text-[#111827]">
+            Hari ini mau belajar apa ?
+          </h2>
+          <form onSubmit={cari} className="flex gap-2">
+            <input
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="Cari materi, topik, atau soal apapun"
+              className="h-11 flex-1 rounded-[20px] border border-[#E5E7EB] bg-[#F9FAFB] px-4 text-[14px] outline-none placeholder:text-[#9CA3AF] focus:border-[#116E63]"
+            />
+            <button type="submit" aria-label="Cari" className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#116E63] text-white">
+              <Search size={18} aria-hidden="true" />
+            </button>
+          </form>
+        </section>
+
+        <Panel>
+          <div className="grid grid-cols-4 gap-y-5 sm:grid-cols-8">
+            {menu.map((item) => {
+              const Icon = item.icon;
+              const boleh =
+                item.path === "/mahasiswa/kursus" ||
+                item.path === "/mahasiswa/sertifikat/verifikasi";
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => (boleh ? navigate(item.path) : setPopup(true))}
+                  className="flex flex-col items-center gap-2 text-center"
+                >
+                  <span className="relative flex h-[58px] w-[58px] items-center justify-center rounded-2xl bg-[#E5E7EB] text-[#116E63]">
+                    <Icon size={26} strokeWidth={1.8} aria-hidden="true" className={boleh ? "" : "opacity-30"} />
+                    {!boleh && (
+                      <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#374151]">
+                        <LockKeyhole size={12} aria-hidden="true" />
+                      </span>
+                    )}
+                  </span>
+                  <span className={`whitespace-pre-line text-[12px] leading-4 ${boleh ? "font-medium text-[#111827]" : "text-[#9CA3AF]"}`}>
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </Panel>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section className="rounded-[20px] bg-[#116E63] p-5 text-white shadow-[0_2px_12px_rgba(17,110,99,0.08)]">
+            <p className="text-[13px] text-white/85">Jadwal hari ini</p>
+            <p className="mt-2 text-[18px] font-bold capitalize">{tanggal}</p>
+            <p className="mt-3 whitespace-pre-line text-[13px] leading-5">
+              {"Kamu belum memilih kursus, yuk pilih untuk\nmenggunakan fitur lainnya"}
+            </p>
+            <Link to="/register" className="mt-4 inline-block text-[14px] font-bold underline">
+              Isi sekarang
+            </Link>
+          </section>
+
+          <Panel>
+            <SectionTitle>Rekomendasi Kursus</SectionTitle>
+            {publik.length === 0 ? (
+              <p className="py-8 text-center text-[13px] text-[#6B7280]">
+                Belum ada kursus tersedia.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {publik.map((item, index) => (
+                  <button
+                    key={item.id || index}
+                    type="button"
+                    onClick={() => setPopup(true)}
+                    className="flex w-full items-center gap-3 rounded-xl border border-[#E5E7EB] p-3 text-left"
+                  >
+                    <img
+                      src={item.image || "/mobile-assets/Bookshelf.png"}
+                      alt=""
+                      className="h-14 w-14 rounded-lg object-cover"
+                      onError={(event) => { event.currentTarget.src = "/mobile-assets/Bookshelf.png"; }}
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13px] font-bold text-[#111827]">
+                        {item.title || "Judul Tidak Tersedia"}
+                      </span>
+                      <span className="mt-1 block text-[12px] text-[#6B7280]">
+                        {item.dosen || item.lecturer || "-"}
+                      </span>
+                    </span>
+                    <LockKeyhole size={15} className="ml-auto shrink-0 text-[#9CA3AF]" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </Panel>
+        </div>
+
+        <div className="fixed bottom-6 right-6 z-30 flex items-center rounded-xl bg-[#116E63] px-5 py-3 text-white shadow-[0_3px_10px_rgba(17,110,99,0.35)]">
+          <span className="text-[11px] font-semibold">
+            {`> Adzan berikutnya : ${adzan.name} (${adzan.time})`}
+          </span>
+          <img src="/mobile-assets/entypo_sound.png" alt="" aria-hidden="true" className="ml-3 h-5 w-5 brightness-0 invert" />
+        </div>
+
+        {popup && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
+            <div className="relative w-full max-w-sm rounded-2xl bg-white px-6 pb-6 pt-9 text-center shadow-xl">
+              <button type="button" onClick={() => setPopup(false)} aria-label="Tutup" className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#116E63] text-xl leading-none text-white">×</button>
+              <p className="whitespace-pre-line text-[15px] font-bold text-[#111827]">
+                {"Silahkan daftar untuk\nmengakses fitur"}
+              </p>
+              <Link to="/register" className="mt-5 inline-block rounded-lg bg-[#116E63] px-6 py-2.5 text-[14px] font-bold text-white">Daftar</Link>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

@@ -13,12 +13,16 @@ const messageFrom = (err) =>
   err.response?.data?.message ||
   "Dashboard belum dapat dimuat. Periksa koneksi lalu coba lagi.";
 
-export const usePesertaDashboard = () => {
+export const usePesertaDashboard = (enabled = true) => {
   const [data, setData] = useState(emptyDashboard);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return undefined;
+    }
     let active = true;
 
     const load = async () => {
@@ -37,9 +41,10 @@ export const usePesertaDashboard = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [enabled]);
 
   const refetch = useCallback(async () => {
+    if (!enabled) return;
     setLoading(true);
     setError(null);
 
@@ -51,7 +56,7 @@ export const usePesertaDashboard = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [enabled]);
 
   return { dashboard: data, loading, error, refetch };
 };

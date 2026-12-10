@@ -7,12 +7,16 @@ const messageFrom = (err) =>
   err.response?.data?.message ||
   "Daftar course belum dapat dimuat. Periksa koneksi lalu coba lagi.";
 
-export const usePesertaKursus = () => {
+export const usePesertaKursus = (enabled = true) => {
   const [data, setData] = useState(emptyData);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return undefined;
+    }
     let active = true;
 
     const load = async () => {
@@ -31,7 +35,7 @@ export const usePesertaKursus = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [enabled]);
 
   return { courses: data, loading, error };
 };
