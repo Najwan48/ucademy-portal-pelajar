@@ -17,6 +17,7 @@
     "formik": "^2.4.9",
     "framer-motion": "^12.38.0",
     "jspdf": "^4.2.1",
+    "jsqr": "^1.4.0",
     "lucide-react": "^1.14.0",
     "puppeteer": "^25.1.0",
     "react": "^19.2.5",
