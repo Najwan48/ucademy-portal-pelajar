@@ -5,6 +5,10 @@ import { usePesertaProgres } from "../../hooks/usePesertaProgres";
 import tugasService from "../../services/tugasService";
 import sertifikatService from "../../services/sertifikatService";
 import { EmptyPanel, Loading, Panel } from "../../components/mahasiswa/MobileUI";
+import {
+  CertificatePreview,
+  unduhSertifikatPdf,
+} from "../../components/mahasiswa/CertificatePreview";
 
 export default function DetailProgres() {
   const { idJadwal } = useParams();
@@ -95,12 +99,12 @@ export default function DetailProgres() {
               <div className="space-y-3">
                 {sertifikat.map((s) => (
                   <Panel key={s.id_sertifikat} className="overflow-hidden p-0">
-                    <img
-                      src="/mobile-assets/sertifikat.png"
-                      alt=""
-                      className="h-28 w-full object-cover"
-                    />
                     <div className="p-4">
+                      <CertificatePreview
+                        sertifikat={s}
+                        course={item.title}
+                        dosen={item.dosen}
+                      />
                       <p className="text-[14px] font-bold text-[#111827]">
                         Sertifikat Pelatihan
                       </p>
@@ -124,10 +128,16 @@ export default function DetailProgres() {
                         type="button"
                         onClick={async () => {
                           try {
-                            const res = await sertifikatService.download(s.id_sertifikat);
-                            if (res.data?.url) window.open(res.data.url, "_blank", "noreferrer");
+                            if (s.file_url) {
+                              const res = await sertifikatService.download(s.id_sertifikat);
+                              if (res.data?.url) {
+                                window.open(res.data.url, "_blank", "noreferrer");
+                                return;
+                              }
+                            }
+                            unduhSertifikatPdf(s, item.title, item.dosen);
                           } catch {
-                            /*abaikan*/
+                            unduhSertifikatPdf(s, item.title, item.dosen);
                           }
                         }}
                         className="mt-4 w-full border-t border-[#F3F4F6] py-3 text-[13px] font-semibold text-[#4B5563]"
