@@ -28,6 +28,7 @@ const mapSertifikat = (item) => ({
   nim: item.peserta?.nim ?? item.peserta?.nomor_induk ?? "-",
   template: item.template ?? null,
   nama_template: item.template?.nama_template ?? "-",
+  daftar_nilai: item.daftar_nilai ?? [],
   created_at: item.created_at,
   updated_at: item.updated_at,
 });
