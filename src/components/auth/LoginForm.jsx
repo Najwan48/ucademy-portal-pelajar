@@ -63,6 +63,11 @@ export default function LoginForm({ role = "mahasiswa" }) {
 
       <div className="flex w-[420px] flex-col items-center rounded-[28px] bg-[#F8FAFA] px-8 py-6 shadow-2xl">
         <div className="mb-4 text-center">
+          <img
+            src="/u-academy-icon.svg"
+            alt="Logo u-Cademy"
+            className="mx-auto mb-1 h-12 w-12"
+          />
           <h1 className="text-3xl font-black tracking-tight text-[#0E5C46]">
             u Academy
           </h1>

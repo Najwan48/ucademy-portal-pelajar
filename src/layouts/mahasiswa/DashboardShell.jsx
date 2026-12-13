@@ -103,8 +103,8 @@ function Shell() {
     <div className="min-h-screen bg-[#F8FAFC] font-jakarta text-[#111827]">
       <aside className="fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-y-auto bg-gradient-to-b from-[#116E63] to-[#0E5C46] px-4 py-7 text-white">
         <div className="mb-7 flex items-center gap-3 px-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
-            <BookOpen size={22} aria-hidden="true" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white">
+            <img src="/u-academy-icon.svg" alt="Logo u-Cademy" className="h-8 w-8" />
           </div>
           <div>
             <p className="text-[19px] font-extrabold tracking-tight">u-Cademy</p>
