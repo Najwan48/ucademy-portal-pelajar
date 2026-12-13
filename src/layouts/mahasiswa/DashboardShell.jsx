@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Award,
@@ -67,6 +67,10 @@ function Shell() {
   const navigate = useNavigate();
   const { user } = useProfile();
   const [belumDibaca, setBelumDibaca] = useState(0);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifItems, setNotifItems] = useState([]);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const bellRef = useRef(null);
   const guest = localStorage.getItem("user_role") === "guest";
   const guestBoleh = (path) =>
     path.startsWith("/mahasiswa/dashboard") ||
@@ -84,6 +88,59 @@ function Shell() {
       active = false;
     };
   }, [location.pathname, guest]);
+
+  // Tutup popup notifikasi kalau klik di luar / tekan Escape.
+  useEffect(() => {
+    if (!notifOpen) return undefined;
+    const tutup = (event) => {
+      if (bellRef.current && !bellRef.current.contains(event.target)) {
+        setNotifOpen(false);
+      }
+    };
+    const escape = (event) => {
+      if (event.key === "Escape") setNotifOpen(false);
+    };
+    document.addEventListener("mousedown", tutup);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", tutup);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [notifOpen]);
+
+  const toggleNotif = async () => {
+    if (notifOpen) {
+      setNotifOpen(false);
+      return;
+    }
+    setNotifOpen(true);
+    setNotifLoading(true);
+    try {
+      const data = await pesertaEkstraService.getNotifikasi();
+      setNotifItems(data.items);
+      setBelumDibaca(data.total);
+    } catch {
+      setNotifItems([]);
+    } finally {
+      setNotifLoading(false);
+    }
+  };
+
+  const bukaNotif = async (item) => {
+    try {
+      await pesertaEkstraService.markNotifikasiRead(item.id_notifikasi);
+    } catch {
+      /* abaikan */
+    }
+    setNotifItems((prev) => prev.filter((x) => x.id_notifikasi !== item.id_notifikasi));
+    setBelumDibaca((prev) => Math.max(0, prev - 1));
+    setNotifOpen(false);
+    if (item.tipe === "forum" && item.id_referensi) {
+      navigate(`/mahasiswa/forum/${item.id_referensi}`);
+    } else if (item.tipe === "sertifikat") {
+      navigate("/mahasiswa/sertifikat");
+    }
+  };
 
   const avatar = user?.foto_profil
     ? `${import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api"}/storage/foto-profil/${user.foto_profil}`
@@ -206,18 +263,78 @@ function Shell() {
               <Search size={16} aria-hidden="true" />
               Cari materi, topik, atau soal apapun
             </Link>
-            <Link
-              to="/mahasiswa/notifikasi"
-              aria-label="Notifikasi"
-              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#E0F2F1] text-[#116E63]"
-            >
-              <Bell size={18} aria-hidden="true" />
-              {belumDibaca > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold text-white">
-                  {belumDibaca > 99 ? "99+" : belumDibaca}
-                </span>
+            <div ref={bellRef} className="relative">
+              <button
+                type="button"
+                onClick={toggleNotif}
+                aria-haspopup="true"
+                aria-expanded={notifOpen}
+                aria-label="Notifikasi"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#E0F2F1] text-[#116E63]"
+              >
+                <Bell size={18} aria-hidden="true" />
+                {belumDibaca > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold text-white">
+                    {belumDibaca > 99 ? "99+" : belumDibaca}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-[340px] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
+                  <div className="flex items-center justify-between border-b border-[#F3F4F6] px-4 py-3">
+                    <p className="text-[13px] font-bold text-[#111827]">Notifikasi</p>
+                    {belumDibaca > 0 && (
+                      <span className="rounded-full bg-[#EF4444] px-2 py-0.5 text-[10px] font-bold text-white">
+                        {belumDibaca} baru
+                      </span>
+                    )}
+                  </div>
+                  <div className="max-h-[320px] overflow-y-auto">
+                    {notifLoading ? (
+                      <p className="px-4 py-6 text-center text-[12px] text-[#6B7280]">
+                        Memuat notifikasi...
+                      </p>
+                    ) : notifItems.length === 0 ? (
+                      <p className="px-4 py-8 text-center text-[12px] text-[#9CA3AF]">
+                        Belum ada notifikasi.
+                      </p>
+                    ) : (
+                      notifItems.map((item) => (
+                        <button
+                          key={item.id_notifikasi}
+                          type="button"
+                          onClick={() => bukaNotif(item)}
+                          className="flex w-full gap-3 border-b border-[#F3F4F6] bg-[#F0FDF4] px-4 py-3 text-left transition last:border-b-0 hover:bg-[#EAF7EF]"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D1E5E3] text-[#116E63]">
+                            <Bell size={15} aria-hidden="true" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-start justify-between gap-2">
+                              <span className="truncate text-[12px] font-bold text-[#111827]">
+                                {item.judul || "Notifikasi"}
+                              </span>
+                              <span className="shrink-0 text-[10px] text-[#9CA3AF]">
+                                {item.created_at
+                                  ? new Date(item.created_at).toLocaleDateString("id-ID", {
+                                      day: "numeric",
+                                      month: "short",
+                                    })
+                                  : "-"}
+                              </span>
+                            </span>
+                            <span className="mt-0.5 block line-clamp-2 text-[11px] leading-4 text-[#4B5563]">
+                              {item.pesan || item.isi || "-"}
+                            </span>
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
               )}
-            </Link>
+            </div>
             <Link
               to="/mahasiswa/profil"
               className="flex items-center gap-3 rounded-full border border-[#E5E7EB] py-1.5 pl-3 pr-1.5"
