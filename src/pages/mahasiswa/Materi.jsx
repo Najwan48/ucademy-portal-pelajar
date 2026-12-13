@@ -153,14 +153,16 @@ export default function Materi() {
                           Pertemuan {item.sesiPertemuan?.pertemuan_ke ?? item.pertemuan_ke ?? "-"}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => unduh(item)}
-                        aria-label="Unduh materi"
-                        className="text-[#6B7280]"
-                      >
-                        <Download size={20} aria-hidden="true" />
-                      </button>
+                      {files.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => unduh(item)}
+                          aria-label="Unduh materi"
+                          className="text-[#6B7280]"
+                        >
+                          <Download size={20} aria-hidden="true" />
+                        </button>
+                      )}
                     </div>
                     {files.length > 0 && (
                       <div className="mt-2 flex gap-2">
