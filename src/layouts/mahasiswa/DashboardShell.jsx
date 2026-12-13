@@ -11,7 +11,6 @@ import {
   GraduationCap,
   Home,
   Info,
-  KeyRound,
   LockKeyhole,
   MessageCircle,
   QrCode,
@@ -25,7 +24,7 @@ import GuestLocked from "../../components/mahasiswa/GuestLocked";
 
 const menu = [
   { label: "Beranda", path: "/mahasiswa/dashboard", icon: Home },
-  { label: "Matakuliah", path: "/mahasiswa/kursus", icon: BookOpen },
+  { label: "Kursus", path: "/mahasiswa/kursus", icon: BookOpen },
   { label: "Materi", path: "/mahasiswa/materi", icon: ClipboardList },
   { label: "Jadwal", path: "/mahasiswa/jadwal", icon: CalendarDays },
   { label: "Tugas & Kuis", path: "/mahasiswa/tugas", icon: ClipboardList },
@@ -35,13 +34,10 @@ const menu = [
   { label: "Evaluasi", path: "/mahasiswa/evaluasi", icon: CircleHelp },
   { label: "Sertifikat", path: "/mahasiswa/sertifikat", icon: Award },
   { label: "Verifikasi", path: "/mahasiswa/sertifikat/verifikasi", icon: QrCode },
-  { label: "Notifikasi", path: "/mahasiswa/notifikasi", icon: Bell },
-  { label: "Pencarian", path: "/mahasiswa/cari", icon: Search },
 ];
 
 const pengaturan = [
   { label: "Profil", path: "/mahasiswa/profil", icon: UserRound },
-  { label: "Password", path: "/mahasiswa/profil/password", icon: KeyRound },
   { label: "Bantuan", path: "/mahasiswa/bantuan", icon: CircleHelp },
   { label: "Tentang kami", path: "/mahasiswa/tentang", icon: Info },
 ];
