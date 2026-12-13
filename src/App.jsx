@@ -8,7 +8,7 @@ import ProtectedRoute from "./components/routes/ProtectedRoute";
 import { NotificationProvider } from "./context/NotificationContext";
 import AuthLayout from "./layouts/auth/AuthLayout";
 import DashboardShell from "./layouts/mahasiswa/DashboardShell";
-import LoginPelajar from "./pages/auth/LoginPelajar";
+import LoginForm from "./components/auth/LoginForm";
 import AuthCallback from "./pages/auth/AuthCallback";
 import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
@@ -41,9 +41,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Navigate to="/login-pelajar" replace />} />
 
-        <Route path="/login-pelajar" element={<LoginPelajar />} />
-
         <Route element={<AuthLayout />}>
+          <Route path="/login-pelajar" element={<LoginForm role="mahasiswa" />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
