@@ -61,8 +61,8 @@ export default function LoginForm({ role = "mahasiswa" }) {
         onClose={() => setErrorMsg(null)}
       />
 
-      <div className="flex w-[420px] flex-col items-center rounded-[28px] bg-[#F8FAFA] px-10 py-8 shadow-2xl">
-        <div className="mb-7 text-center">
+      <div className="flex w-[420px] flex-col items-center rounded-[28px] bg-[#F8FAFA] px-8 py-6 shadow-2xl">
+        <div className="mb-4 text-center">
           <h1 className="text-3xl font-black tracking-tight text-[#0E5C46]">
             u Academy
           </h1>
@@ -106,13 +106,13 @@ export default function LoginForm({ role = "mahasiswa" }) {
             </Link>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-3">
             <Button type="submit" disabled={loading}>
               {loading ? "Memproses..." : "Masuk"}
             </Button>
           </div>
 
-          <div className="my-6 flex items-center">
+          <div className="my-4 flex items-center">
             <div className="h-px flex-1 bg-gray-200" />
             <span className="px-3 text-xs font-bold uppercase text-gray-400">
               atau
@@ -120,21 +120,21 @@ export default function LoginForm({ role = "mahasiswa" }) {
             <div className="h-px flex-1 bg-gray-200" />
           </div>
 
-          <div className="space-y-3">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={loading}
-              onClick={() => {
-                window.location.href = EPORTAL_URL;
-              }}
-            >
-              Masuk via SSO E-Portal
-            </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loading}
+            onClick={() => {
+              window.location.href = EPORTAL_URL;
+            }}
+          >
+            Masuk via SSO E-Portal
+          </Button>
 
+          <div className="mt-3 grid grid-cols-2 gap-3">
             <Button type="button" variant="outline" disabled={loading} onClick={masukGoogle}>
               <GoogleIcon />
-              Masuk dengan Google
+              Google
             </Button>
 
             <Button type="button" variant="outline" disabled={loading} onClick={masukGuest}>
@@ -142,7 +142,7 @@ export default function LoginForm({ role = "mahasiswa" }) {
             </Button>
           </div>
 
-          <div className="mt-6 text-center text-sm text-gray-500">
+          <div className="mt-4 text-center text-sm text-gray-500">
             <p>
               Belum punya akun?{" "}
               <Link to="/register" className="font-bold text-[#1A7A5F] hover:underline">
