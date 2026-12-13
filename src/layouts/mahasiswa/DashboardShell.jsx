@@ -17,6 +17,7 @@ import {
   Search,
   TrendingUp,
   UserRound,
+  X,
 } from "lucide-react";
 import { ProfileProvider, useProfile } from "../../hooks/useProfile";
 import { pesertaEkstraService } from "../../services/pesertaEkstraService";
@@ -67,10 +68,8 @@ function Shell() {
   const navigate = useNavigate();
   const { user } = useProfile();
   const [belumDibaca, setBelumDibaca] = useState(0);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [notifItems, setNotifItems] = useState([]);
-  const [notifLoading, setNotifLoading] = useState(false);
-  const bellRef = useRef(null);
+  const [toast, setToast] = useState(null);
+  const toastPernahTampil = useRef(false);
   const guest = localStorage.getItem("user_role") === "guest";
   const guestBoleh = (path) =>
     path.startsWith("/mahasiswa/dashboard") ||
@@ -82,59 +81,55 @@ function Shell() {
     let active = true;
     pesertaEkstraService
       .getNotifikasi()
-      .then((data) => active && setBelumDibaca(data.total))
+      .then((data) => {
+        if (!active) return;
+        setBelumDibaca(data.total);
+        // Notif baru muncul sekali sebagai toast dari atas layar.
+        if (data.items.length > 0 && !toastPernahTampil.current) {
+          toastPernahTampil.current = true;
+          setToast(data.items[0]);
+        }
+      })
       .catch(() => active && setBelumDibaca(0));
     return () => {
       active = false;
     };
   }, [location.pathname, guest]);
 
-  // Tutup popup notifikasi kalau klik di luar / tekan Escape.
+  // Toast notifikasi hilang sendiri setelah 6 detik.
   useEffect(() => {
-    if (!notifOpen) return undefined;
-    const tutup = (event) => {
-      if (bellRef.current && !bellRef.current.contains(event.target)) {
-        setNotifOpen(false);
-      }
-    };
-    const escape = (event) => {
-      if (event.key === "Escape") setNotifOpen(false);
-    };
-    document.addEventListener("mousedown", tutup);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("mousedown", tutup);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [notifOpen]);
+    if (!toast) return undefined;
+    const timer = setTimeout(() => setToast(null), 6000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
-  const toggleNotif = async () => {
-    if (notifOpen) {
-      setNotifOpen(false);
+  // Klik lonceng: tampilkan notif terbaru sebagai toast dari atas.
+  const tampilkanToast = async () => {
+    if (toast) {
+      setToast(null);
       return;
     }
-    setNotifOpen(true);
-    setNotifLoading(true);
     try {
       const data = await pesertaEkstraService.getNotifikasi();
-      setNotifItems(data.items);
       setBelumDibaca(data.total);
+      setToast(
+        data.items[0] || { judul: "Notifikasi", pesan: "Belum ada notifikasi." },
+      );
     } catch {
-      setNotifItems([]);
-    } finally {
-      setNotifLoading(false);
+      setToast({ judul: "Notifikasi", pesan: "Belum ada notifikasi." });
     }
   };
 
   const bukaNotif = async (item) => {
-    try {
-      await pesertaEkstraService.markNotifikasiRead(item.id_notifikasi);
-    } catch {
-      /* abaikan */
+    if (item.id_notifikasi) {
+      try {
+        await pesertaEkstraService.markNotifikasiRead(item.id_notifikasi);
+      } catch {
+        /* abaikan */
+      }
+      setBelumDibaca((prev) => Math.max(0, prev - 1));
     }
-    setNotifItems((prev) => prev.filter((x) => x.id_notifikasi !== item.id_notifikasi));
-    setBelumDibaca((prev) => Math.max(0, prev - 1));
-    setNotifOpen(false);
+    setToast(null);
     if (item.tipe === "forum" && item.id_referensi) {
       navigate(`/mahasiswa/forum/${item.id_referensi}`);
     } else if (item.tipe === "sertifikat") {
@@ -263,78 +258,20 @@ function Shell() {
               <Search size={16} aria-hidden="true" />
               Cari materi, topik, atau soal apapun
             </Link>
-            <div ref={bellRef} className="relative">
-              <button
-                type="button"
-                onClick={toggleNotif}
-                aria-haspopup="true"
-                aria-expanded={notifOpen}
-                aria-label="Notifikasi"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#E0F2F1] text-[#116E63]"
-              >
-                <Bell size={18} aria-hidden="true" />
-                {belumDibaca > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold text-white">
-                    {belumDibaca > 99 ? "99+" : belumDibaca}
-                  </span>
-                )}
-              </button>
-
-              {notifOpen && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-[340px] overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-xl">
-                  <div className="flex items-center justify-between border-b border-[#F3F4F6] px-4 py-3">
-                    <p className="text-[13px] font-bold text-[#111827]">Notifikasi</p>
-                    {belumDibaca > 0 && (
-                      <span className="rounded-full bg-[#EF4444] px-2 py-0.5 text-[10px] font-bold text-white">
-                        {belumDibaca} baru
-                      </span>
-                    )}
-                  </div>
-                  <div className="max-h-[320px] overflow-y-auto">
-                    {notifLoading ? (
-                      <p className="px-4 py-6 text-center text-[12px] text-[#6B7280]">
-                        Memuat notifikasi...
-                      </p>
-                    ) : notifItems.length === 0 ? (
-                      <p className="px-4 py-8 text-center text-[12px] text-[#9CA3AF]">
-                        Belum ada notifikasi.
-                      </p>
-                    ) : (
-                      notifItems.map((item) => (
-                        <button
-                          key={item.id_notifikasi}
-                          type="button"
-                          onClick={() => bukaNotif(item)}
-                          className="flex w-full gap-3 border-b border-[#F3F4F6] bg-[#F0FDF4] px-4 py-3 text-left transition last:border-b-0 hover:bg-[#EAF7EF]"
-                        >
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D1E5E3] text-[#116E63]">
-                            <Bell size={15} aria-hidden="true" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-start justify-between gap-2">
-                              <span className="truncate text-[12px] font-bold text-[#111827]">
-                                {item.judul || "Notifikasi"}
-                              </span>
-                              <span className="shrink-0 text-[10px] text-[#9CA3AF]">
-                                {item.created_at
-                                  ? new Date(item.created_at).toLocaleDateString("id-ID", {
-                                      day: "numeric",
-                                      month: "short",
-                                    })
-                                  : "-"}
-                              </span>
-                            </span>
-                            <span className="mt-0.5 block line-clamp-2 text-[11px] leading-4 text-[#4B5563]">
-                              {item.pesan || item.isi || "-"}
-                            </span>
-                          </span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
+            <button
+              type="button"
+              onClick={tampilkanToast}
+              aria-label="Notifikasi"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#E0F2F1] text-[#116E63]"
+            >
+              <Bell size={18} aria-hidden="true" />
+              {belumDibaca > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EF4444] px-1 text-[10px] font-bold text-white">
+                  {belumDibaca > 99 ? "99+" : belumDibaca}
+                </span>
               )}
-            </div>
+            </button>
+
             <Link
               to="/mahasiswa/profil"
               className="flex items-center gap-3 rounded-full border border-[#E5E7EB] py-1.5 pl-3 pr-1.5"
@@ -358,6 +295,49 @@ function Shell() {
           {guest && !guestBoleh(location.pathname) ? <GuestLocked /> : <Outlet />}
         </main>
       </div>
+
+      {toast && (
+        <div className="animate-toast-masuk fixed left-1/2 top-4 z-[999] flex w-[380px] max-w-[92vw] items-start gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-2xl">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E0F2F1] text-[#116E63]">
+            <Bell size={18} aria-hidden="true" />
+          </span>
+          <button
+            type="button"
+            onClick={() => bukaNotif(toast)}
+            className="min-w-0 flex-1 text-left"
+          >
+            <span className="flex items-start justify-between gap-2">
+              <span className="text-[13px] font-bold text-[#111827]">
+                {toast.judul || "Notifikasi"}
+              </span>
+              {toast.created_at && (
+                <span className="shrink-0 text-[10px] text-[#9CA3AF]">
+                  {new Date(toast.created_at).toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </span>
+              )}
+            </span>
+            <span className="mt-0.5 block text-[12px] leading-4 text-[#4B5563]">
+              {toast.pesan || toast.isi || "-"}
+            </span>
+            {toast.id_notifikasi && (
+              <span className="mt-1 block text-[10px] font-bold text-[#116E63]">
+                Ketuk untuk membuka
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Tutup notifikasi"
+            className="shrink-0 text-[#9CA3AF] transition hover:text-[#111827]"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
