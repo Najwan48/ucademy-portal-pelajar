@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { pesertaEkstraService } from "../../services/pesertaEkstraService";
+import materiService from "../../services/materiService";
 import { usePesertaKursus } from "../../hooks/usePesertaKursus";
 import { Loading } from "../../components/mahasiswa/MobileUI";
 
@@ -25,18 +26,55 @@ export default function Pencarian() {
       try {
         setHasil(await pesertaEkstraService.search(q));
       } catch {
+        // Backend search lagi error (500 di SQLite) — cari lokal sebagai fallback:
+        // kursus dari daftar, materi dari semua kursus yang diikuti.
+        const qLower = q.toLowerCase();
         const semua = [...(courses.diambil || []), ...(courses.tersedia || [])];
-        setHasil({
-          kursus: semua
-            .filter((item) => `${item.title} ${item.dosen || ""}`.toLowerCase().includes(q.toLowerCase()))
-            .map((item) => ({
-              id: item.id,
-              title: item.title,
-              lecturer: item.dosen,
-              kelas: item.type,
-            })),
-          materi: [],
-        });
+        const kursusHasil = semua
+          .filter((item) => `${item.title} ${item.dosen || ""}`.toLowerCase().includes(qLower))
+          .map((item) => ({
+            id: item.id,
+            id_jadwal: item.id,
+            title: item.title,
+            lecturer: item.dosen,
+            kelas: item.type,
+            type: "Kursus",
+          }));
+
+        let materiHasil;
+        try {
+          const perKursus = await Promise.all(
+            (courses.diambil || []).map(async (course) => {
+              try {
+                const daftar = await materiService.getByJadwal(course.id);
+                return daftar.map((m) => ({
+                  ...m,
+                  courseTitle: course.title,
+                  dosen: course.dosen,
+                }));
+              } catch {
+                return [];
+              }
+            }),
+          );
+          materiHasil = perKursus
+            .flat()
+            .filter((m) =>
+              `${m.judul_materi || m.judul || m.title || ""} ${m.deskripsi || ""}`.toLowerCase().includes(qLower),
+            )
+            .map((m) => ({
+              id: m.id_materi || m.id,
+              id_sesi: m.id_sesi,
+              title: m.judul_materi || m.judul || m.title,
+              course: m.courseTitle,
+              lecturer: m.dosen,
+              type: "Materi",
+            }));
+        } catch {
+          materiHasil = [];
+        }
+
+        if (active) setHasil({ kursus: kursusHasil, materi: materiHasil });
       } finally {
         if (active) setLoading(false);
       }
@@ -86,7 +124,15 @@ export default function Pencarian() {
         {daftar.map((item, index) => (
           <Link
             key={item.id || index}
-            to={item.id_jadwal ? `/mahasiswa/kursus/${item.id_jadwal}` : "/mahasiswa/cari"}
+            to={
+              item.type === "Materi"
+                ? item.id_sesi
+                  ? `/mahasiswa/sesi/${item.id_sesi}`
+                  : "/mahasiswa/materi"
+                : item.id_jadwal
+                  ? `/mahasiswa/kursus/${item.id_jadwal}`
+                  : "/mahasiswa/kursus"
+            }
             className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_2px_8px_rgba(0,0,0,0.05)]"
           >
             <img

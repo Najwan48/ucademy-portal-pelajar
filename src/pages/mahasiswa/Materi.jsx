@@ -47,15 +47,17 @@ export default function Materi() {
     );
   }, [courses, keyword]);
 
-  const unduh = async (item) => {
-    try {
-      const jumlah = await pesertaEkstraService.downloadMateri(
-        item.id_materi || item.id,
-      );
-      if (!jumlah) setPesan("Materi tidak ditemukan.");
-    } catch {
-      setPesan("Terjadi kesalahan saat mengunduh materi.");
+  const unduh = (item) => {
+    const files = Array.isArray(item.file_materi)
+      ? item.file_materi
+      : item.file_materi
+        ? [item.file_materi]
+        : [];
+    if (!files.length) {
+      setPesan("Materi tidak ditemukan.");
+      return;
     }
+    pesertaEkstraService.downloadFiles(files);
   };
 
   return (

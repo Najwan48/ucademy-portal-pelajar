@@ -89,13 +89,17 @@ export default function DetailSesi() {
     }
   };
 
-  const unduh = async (item) => {
-    try {
-      const jumlah = await pesertaEkstraService.downloadMateri(item.id_materi || item.id);
-      if (!jumlah) showError("Terjadi kesalahan saat mengunduh materi.");
-    } catch {
+  const unduh = (item) => {
+    const files = Array.isArray(item.file_materi)
+      ? item.file_materi
+      : item.file_materi
+        ? [item.file_materi]
+        : [];
+    if (!files.length) {
       showError("Terjadi kesalahan saat mengunduh materi.");
+      return;
     }
+    pesertaEkstraService.downloadFiles(files);
   };
 
   return (

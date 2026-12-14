@@ -62,20 +62,46 @@ export const pesertaEkstraService = {
     return res.data;
   },
 
+  /**
+   * Unduh file yang path-nya sudah diketahui halaman.
+   * Sengaja sinkron (klik anchor langsung) supaya browser menganggapnya
+   * klik pengguna dan download-nya tidak dibatalkan.
+   */
+  downloadFiles: (files) => {
+    const base = (api.defaults.baseURL || "").replace(/\/$/, "");
+    (files || []).forEach((file) => {
+      const filename = file.split("/").pop().replace(/^[a-f0-9-]+_/, "");
+      const link = document.createElement("a");
+      link.href = `${base}/public/download?path=${encodeURIComponent(file)}&title=${encodeURIComponent(filename)}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+    return (files || []).length;
+  },
+
   /** Unduh semua file materi lewat URL publik yang diberikan backend. */
   downloadMateri: async (id_materi) => {
     const res = await api.get(`/materi/${id_materi}/download`);
     const urls = res.data.download_urls ?? [];
+    // Ambil file lewat endpoint unduh publik backend (attachment + CORS API),
+    // lalu simpan dari blob. URL storage langsung tidak punya header CORS.
+    const base = (api.defaults.baseURL || "").replace(/\/$/, "");
     for (const item of urls) {
-      const response = await fetch(item.url, { mode: "cors" });
+      const filename = item.file.split("/").pop().replace(/^[a-f0-9-]+_/, "");
+      const publicUrl = `${base}/public/download?path=${encodeURIComponent(item.file)}&title=${encodeURIComponent(filename)}`;
+      const response = await fetch(publicUrl);
+      if (!response.ok) continue;
       const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = item.file.split("/").pop().replace(/^[a-f0-9-]+_/, "");
+      link.href = objectUrl;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(link.href);
+      // Jangan dicabut langsung: browser butuh waktu buat mulai download.
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 10000);
     }
     return urls.length;
   },
