@@ -66,7 +66,7 @@ const judul = [
 function Shell() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useProfile();
+  const { user, loading: profilLoading } = useProfile();
   const [belumDibaca, setBelumDibaca] = useState(0);
   const [toast, setToast] = useState(null);
   const toastPernahTampil = useRef(false);
@@ -236,7 +236,11 @@ function Shell() {
             )}
             <div>
               <p className="text-[12px] text-[#6B7280]">
-                {guest ? "Halo sobat" : `Selamat datang, ${user?.nama_lengkap || "Pelajar"}`}
+                {guest
+                  ? "Halo sobat"
+                  : profilLoading
+                    ? "Selamat datang"
+                    : `Selamat datang, ${user?.nama_lengkap || "Pelajar"}`}
               </p>
               <h1 className="text-[22px] font-extrabold text-[#111827]">{title}</h1>
             </div>
@@ -277,7 +281,7 @@ function Shell() {
               className="flex items-center gap-3 rounded-full border border-[#E5E7EB] py-1.5 pl-3 pr-1.5"
             >
               <span className="text-right text-[13px] font-bold text-[#111827]">
-                {user?.nama_lengkap || "Pelajar"}
+                {profilLoading ? "Memuat..." : user?.nama_lengkap || "Pelajar"}
               </span>
               <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#116E63] text-[12px] font-bold text-white">
                 {user?.foto_profil ? (
