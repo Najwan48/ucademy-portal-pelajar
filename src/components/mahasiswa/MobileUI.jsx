@@ -1,4 +1,4 @@
-import { Inbox, LoaderCircle } from "lucide-react";
+import { Inbox } from "lucide-react";
 
 /** Kartu putih bergaya aplikasi mobile. */
 export function Panel({ children, className = "" }) {
@@ -65,10 +65,12 @@ export function EmptyPanel({ icon: Icon = Inbox, title, description, action }) {
 
 export function Loading({ label = "Memuat..." }) {
   return (
-    <p className="flex items-center gap-2 px-1 py-6 text-[13px] text-[#6B7C79]">
-      <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
-      {label}
-    </p>
+    <div role="status" aria-live="polite" className="space-y-3 py-2">
+      <span className="sr-only">{label}</span>
+      <div aria-hidden="true" className="h-24 animate-pulse rounded-[20px] bg-[#E8EFED]" />
+      <div aria-hidden="true" className="h-24 animate-pulse rounded-[20px] bg-[#E8EFED]" />
+      <div aria-hidden="true" className="h-24 animate-pulse rounded-[20px] bg-[#E8EFED]" />
+    </div>
   );
 }
 
