@@ -56,7 +56,11 @@ export default function UbahPassword() {
         </p>
         <button
           type="button"
-          onClick={() => navigate("/mahasiswa/profil/password")}
+          onClick={() => {
+            const target = document.getElementById("old_password");
+            target?.scrollIntoView({ behavior: "smooth", block: "center" });
+            target?.focus({ preventScroll: true });
+          }}
           className="mt-4 rounded-full bg-[#116E63] px-5 py-2.5 text-[14px] font-semibold text-white"
         >
           Ubah Password
