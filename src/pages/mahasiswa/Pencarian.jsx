@@ -23,11 +23,8 @@ export default function Pencarian() {
     let active = true;
     setLoading(true);
     const timer = setTimeout(async () => {
-      try {
-        setHasil(await pesertaEkstraService.search(q));
-      } catch {
-        // Backend search lagi error (500 di SQLite) — cari lokal sebagai fallback:
-        // kursus dari daftar, materi dari semua kursus yang diikuti.
+      const cariLokal = async () => {
+        // Fallback lokal: kursus dari daftar, materi dari semua kursus yang diikuti.
         const qLower = q.toLowerCase();
         const semua = [...(courses.diambil || []), ...(courses.tersedia || [])];
         const kursusHasil = semua
@@ -75,6 +72,16 @@ export default function Pencarian() {
         }
 
         if (active) setHasil({ kursus: kursusHasil, materi: materiHasil });
+      };
+
+      try {
+        // Backend search boleh dicoba, tapi jangan ditunggu lama kalau lagi error.
+        const timeout = new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("timeout")), 4000),
+        );
+        setHasil(await Promise.race([pesertaEkstraService.search(q), timeout]));
+      } catch {
+        await cariLokal();
       } finally {
         if (active) setLoading(false);
       }
