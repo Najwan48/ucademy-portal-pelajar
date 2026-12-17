@@ -137,7 +137,7 @@ export function CertificatePreview({ sertifikat, course, dosen }) {
         />
 
         {layout.length === 0 ? (
-          <div className="absolute inset-[7%] flex flex-col items-center justify-center rounded-lg bg-white/80 px-[6%] py-3 text-center shadow-sm">
+          <div className="absolute inset-[7%] flex flex-col items-center justify-center rounded-lg bg-white/92 px-[6%] py-3 text-center shadow-sm">
             <p className="text-[11px] font-semibold tracking-[0.2em] text-[#116E63] sm:text-lg">
               SERTIFIKAT PELATIHAN
             </p>
