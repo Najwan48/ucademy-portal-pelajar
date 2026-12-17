@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, Send, X } from "lucide-react";
 import forumDiskusiService from "../../services/forumDiskusiService";
@@ -78,6 +78,8 @@ export default function ForumDiskusi() {
   const [edit, setEdit] = useState(null);
   const [opsi, setOpsi] = useState(null);
   const [loading, setLoading] = useState(Boolean(idSesi));
+  const listEndRef = useRef(null);
+  const pertamaRef = useRef(true);
 
   const load = async () => {
     if (!idSesi) return;
@@ -97,6 +99,16 @@ export default function ForumDiskusi() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idSesi]);
+
+  // Selalu mendarat di pesan terbaru (kayak chat di mobile).
+  useEffect(() => {
+    if (!listEndRef.current) return;
+    listEndRef.current.scrollIntoView({
+      behavior: pertamaRef.current ? "auto" : "smooth",
+      block: "end",
+    });
+    pertamaRef.current = false;
+  }, [messages]);
 
   const kirim = async (event) => {
     event.preventDefault();
@@ -172,7 +184,12 @@ export default function ForumDiskusi() {
               <div className={`max-w-[75%] ${own(item) ? "text-right" : "text-left"}`}>
                 {item.id_parent_pesan && (
                   <div className="mb-1 rounded-md border-l-4 border-[#116E63] bg-black/10 px-2 py-1 text-left text-[11px] text-[#4B5563]">
-                    Membalas pesan sebelumnya
+                    <span className="font-bold text-[#116E63]">
+                      {item.parent_pengirim || "Membalas pesan"}
+                    </span>
+                    {item.parent_isi && (
+                      <span className="block truncate italic">"{item.parent_isi}"</span>
+                    )}
                   </div>
                 )}
                 <div
@@ -180,7 +197,11 @@ export default function ForumDiskusi() {
                 >
                   <p className="text-right text-[10px] text-[#9CA3AF]">
                     {waktu(item.created_at)}
-                    {item.isi_pesan?.includes("(diedit)") ? " · Diedit" : ""}
+                    {item.updated_at &&
+                    item.created_at &&
+                    item.updated_at !== item.created_at
+                      ? " · Diedit"
+                      : ""}
                   </p>
                   <p className="text-[14px] leading-5 text-[#374151]">{item.isi_pesan}</p>
                   <button
@@ -194,6 +215,7 @@ export default function ForumDiskusi() {
               </div>
             </div>
           ))}
+          <div ref={listEndRef} />
         </div>
       )}
 

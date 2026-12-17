@@ -9,6 +9,11 @@ const mapPesan = (item) => ({
   id_sesi: item.id_sesi,
   id_pengirim: item.id_pengirim ?? item.id_user,
   id_parent_pesan: item.id_parent_pesan ?? null,
+  parent_isi: item.parent_pesan?.isi_pesan ?? null,
+  parent_pengirim:
+    item.parent_pesan?.pengirim?.nama_lengkap ??
+    item.parent_pesan?.user?.nama_lengkap ??
+    null,
   isi_pesan: item.isi_pesan ?? "",
   // Relasi pengirim
   nama_pengirim: item.pengirim?.nama_lengkap ?? item.user?.nama_lengkap ?? "-",
