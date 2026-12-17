@@ -26,6 +26,7 @@ export default function JadwalKelas() {
   const [minggu, setMinggu] = useState(0);
   const [pilih, setPilih] = useState(kunci(new Date()));
   const [bukaBulan, setBukaBulan] = useState(false);
+  const [tahunPilihan, setTahunPilihan] = useState(() => new Date().getFullYear());
 
   useEffect(() => {
     let active = true;
@@ -59,7 +60,10 @@ export default function JadwalKelas() {
     <div className="space-y-4">
       <button
         type="button"
-        onClick={() => setBukaBulan(true)}
+        onClick={() => {
+          setTahunPilihan(awalMinggu.getFullYear());
+          setBukaBulan(true);
+        }}
         className="flex items-center gap-2 text-[16px] font-semibold text-[#111827]"
       >
         {bulan[awalMinggu.getMonth()]} {awalMinggu.getFullYear()}
@@ -132,11 +136,11 @@ export default function JadwalKelas() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
           <div className="w-full max-w-[340px] rounded-2xl bg-white p-5 shadow-xl">
             <div className="flex items-center justify-between">
-              <button type="button" onClick={() => setBukaBulan(false)} aria-label="Bulan sebelumnya">
+              <button type="button" onClick={() => setTahunPilihan(tahunPilihan - 1)} aria-label="Tahun sebelumnya">
                 <ChevronLeft size={20} />
               </button>
-              <p className="text-[18px] font-bold">{awalMinggu.getFullYear()}</p>
-              <button type="button" onClick={() => setBukaBulan(false)} aria-label="Bulan berikutnya">
+              <p className="text-[18px] font-bold">{tahunPilihan}</p>
+              <button type="button" onClick={() => setTahunPilihan(tahunPilihan + 1)} aria-label="Tahun berikutnya">
                 <ChevronRight size={20} />
               </button>
             </div>
@@ -146,7 +150,7 @@ export default function JadwalKelas() {
                   key={nama}
                   type="button"
                   onClick={() => {
-                    const tanggal = new Date(awalMinggu.getFullYear(), index, 1);
+                    const tanggal = new Date(tahunPilihan, index, 1);
                     setPilih(kunci(tanggal));
                     const hari = (tanggal.getDay() + 6) % 7;
                     const awal = tambahHari(tanggal, -hari);
