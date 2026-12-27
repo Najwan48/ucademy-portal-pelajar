@@ -39,10 +39,32 @@ Buka **http://localhost:5173/login-pelajar**
 
 Build produksi: `npm run build` → folder `dist/`.
 
-> Login Google memakai OAuth asli via `/api/auth/google/redirect`. Kredensial
-> `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, dan `GOOGLE_REDIRECT_URI` harus
-> disetel di backend `.env` oleh pengelola kampus. Tanpa itu, tombol Google
-> kembali dengan pesan error lewat `/auth/callback`.
+### Mengaktifkan Google & SSO E-Portal
+
+Keduanya sudah disiapkan kodenya, tinggal isi kredensial dari kampus.
+
+**Google OAuth** — isi di `lms-backend/.env`:
+```
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/api/auth/google/callback
+FRONTEND_URL=http://localhost:5173
+```
+Lalu setel `VITE_GOOGLE_ENABLED=true` di `ucademy-portal-pelajar/.env`.
+
+**SSO E-Portal** — isi di `lms-backend/.env`:
+```
+SSO_CLIENT_ID=...
+SSO_CLIENT_SECRET=...
+SSO_APP_MODULE_ID=...
+```
+Lalu setel `VITE_SSO_ENABLED=true` di `ucademy-portal-pelajar/.env`.
+Balikan dari E-Portal ditangani di `/sso/callback` yang menukar token lewat
+`GET /api/sso/callback` dan menyimpan token lokal.
+
+Selama kredensial belum ada, kedua tombol menampilkan popup **"Belum
+Dikonfigurasi"** (bukan error yang membingungkan). Login manual dan Guest
+tetap bisa dipakai.
 
 ## Akun demo
 

@@ -10,6 +10,7 @@ import AuthLayout from "./layouts/auth/AuthLayout";
 import DashboardShell from "./layouts/mahasiswa/DashboardShell";
 import LoginForm from "./components/auth/LoginForm";
 import AuthCallback from "./pages/auth/AuthCallback";
+import SsoCallback from "./pages/auth/SsoCallback";
 import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
@@ -44,6 +45,7 @@ function App() {
         <Route element={<AuthLayout />}>
           <Route path="/login-pelajar" element={<LoginForm role="mahasiswa" />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/sso/callback" element={<SsoCallback />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />

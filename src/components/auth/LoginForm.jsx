@@ -6,7 +6,13 @@ import { mahasiswaLoginSchema } from "../../schemas/authSchema";
 import Input from "../ui/Input";
 import Button from "../ui/Button";
 import NotificationPopup from "../ui/NotificationPopup";
+import { useNotification } from "../../context/NotificationContext";
 import { EPORTAL_URL } from "../../config/eportal";
+
+// Setel VITE_GOOGLE_ENABLED=true / VITE_SSO_ENABLED=true setelah kredensial
+// kampus diisi di .env backend. Secara default nonaktif di mode demo lokal.
+const GOOGLE_AKTIF = import.meta.env.VITE_GOOGLE_ENABLED === "true";
+const SSO_AKTIF = import.meta.env.VITE_SSO_ENABLED === "true";
 
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api").replace(/\/$/, "");
@@ -25,6 +31,7 @@ function GoogleIcon() {
 // Desain form login disamakan dengan login Dosen (kartu putih di AuthLayout).
 export default function LoginForm({ role = "mahasiswa" }) {
   const { login, loading, errorMsg, errorType, setErrorMsg } = useAuth();
+  const { showWarning } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -50,7 +57,25 @@ export default function LoginForm({ role = "mahasiswa" }) {
   };
 
   const masukGoogle = () => {
+    if (!GOOGLE_AKTIF) {
+      showWarning(
+        "Login Google belum diaktifkan. Kredensial Google OAuth harus diisi pihak kampus di backend terlebih dahulu. Untuk sementara, silakan login manual atau sebagai Guest.",
+        "Belum Dikonfigurasi",
+      );
+      return;
+    }
     window.location.href = `${API_BASE}/auth/google/redirect?source=web`;
+  };
+
+  const masukSso = () => {
+    if (!SSO_AKTIF) {
+      showWarning(
+        "SSO E-Portal belum diaktifkan. Kredensial SSO kampus (Client ID, Secret, dan App Module ID) harus diisi di backend terlebih dahulu. Untuk sementara, silakan login manual atau sebagai Guest.",
+        "Belum Dikonfigurasi",
+      );
+      return;
+    }
+    window.location.href = EPORTAL_URL;
   };
 
   return (
@@ -129,9 +154,7 @@ export default function LoginForm({ role = "mahasiswa" }) {
             type="button"
             variant="outline"
             disabled={loading}
-            onClick={() => {
-              window.location.href = EPORTAL_URL;
-            }}
+            onClick={masukSso}
           >
             Masuk via SSO E-Portal
           </Button>
