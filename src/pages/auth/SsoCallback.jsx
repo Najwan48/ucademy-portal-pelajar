@@ -28,9 +28,8 @@ export default function SsoCallback() {
       .then((user) => {
         if (!active) return;
         setPesan(`Berhasil masuk sebagai ${user.nama_lengkap || "Pelajar"}.`);
-        const role = (user.role || "mahasiswa").toLowerCase();
         setTimeout(
-          () => navigate(role === "mahasiswa" ? "/mahasiswa/dashboard" : "/mahasiswa/dashboard", { replace: true }),
+          () => navigate("/mahasiswa/dashboard", { replace: true }),
           700,
         );
       })
